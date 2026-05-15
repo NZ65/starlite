@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Starlite Hub — Dashboard Admin</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body id="body-root">
+<%
+  const summary = typeof adminSummary !== 'undefined' ? adminSummary : { prospects:{}, orders:{}, low_stock:0 };
+  const p = summary.prospects || {};
+  const o = summary.orders || {};
+  const toNum = (v) => parseInt(v || 0, 10) || 0;
+  const criticalNotices = [];
+  if (toNum(pelangganTanpaIdResmi) > 0) criticalNotices.push({ ico:'🆔', title:`${pelangganTanpaIdResmi} pelanggan aktif belum punya ID resmi`, sub:'Follow-up ID resmi Starlite dari menu Pelanggan Aktif.', href:'/admin/pelanggan?id_resmi=kosong', tone:'red' });
+  if (toNum(stats.sla_overdue) > 0) criticalNotices.push({ ico:'⏱️', title:`${stats.sla_overdue} tiket melewati SLA`, sub:'Segera cek tiket prioritas di menu Helpdesk.', href:'/admin/helpdesk', tone:'red' });
+  if (toNum(summary.low_stock) > 0) criticalNotices.push({ ico:'📦', title:`${summary.low_stock} item stok menipis`, sub:'Cek stok dan rencana restock di menu Warehouse.', href:'/admin/warehouse', tone:'orange' });
+  if (toNum(o.belum_assign) > 0) criticalNotices.push({ ico:'🧰', title:`${o.belum_assign} order belum ditugaskan`, sub:'Assign teknisi dari menu Order Pemasangan.', href:'/admin/pemasangan', tone:'blue' });
+  if (toNum(p.baru) > 0) criticalNotices.push({ ico:'👤', title:`${p.baru} calon pelanggan baru`, sub:'Validasi dan proses calon pelanggan dari menu Calon Pelanggan.', href:'/admin/calon-pelanggan', tone:'blue' });
+
+  const now = new Date();
+  const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const dayNames = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const monthLabel = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+  const todayDay = now.getDate();
+  const firstDayMonday = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const daysInPrev = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  const calendarCells = [];
+  for(let i=0;i<35;i++){
+    const n = i - firstDayMonday + 1;
+    if(n < 1) calendarCells.push({day:daysInPrev+n, muted:true, today:false});
+    else if(n > daysInMonth) calendarCells.push({day:n-daysInMonth, muted:true, today:false});
+    else calendarCells.push({day:n, muted:false, today:n===todayDay});
+  }
+  const todayLabel = `${dayNames[now.getDay()]}, ${todayDay} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+  const mrrEstimate = ((toNum(totalPelanggan) * 100000) || 0).toLocaleString('id-ID');
+  const activeTickets = toNum(stats.pending) + toNum(stats.proses);
+%>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'dashboard', adminRole, adminNama }) %>
+
+<div class="main ref-main">
+  <div class="topbar stl-ref-topbar">
+    <div class="ref-top-left">
+      <button class="ham-btn" onclick="toggleSb()" aria-label="Buka sidebar">☰</button>
+      <button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button>
+      <nav class="ref-tabs" aria-label="Navigasi cepat dashboard">
+        <a class="on" href="/admin">Dashboard</a>
+        <a href="/admin/pemasangan">Workflows</a>
+        <a href="/admin/network-map">Monitoring</a>
+        <a href="/admin/laporan">Reports</a>
+      </nav>
+    </div>
+    <div class="ref-search" role="search">
+      <span>⌕</span>
+      <input type="search" placeholder="Cari pelanggan, order, tiket..." aria-label="Cari cepat">
+      <kbd>Ctrl /</kbd>
+    </div>
+    <div class="top-right ref-top-actions">
+      <div class="top-theme ref-theme">
+        <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀</button>
+        <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">☾</button>
+      </div>
+      <a class="ic-btn" href="/admin/notifikasi" title="Notifikasi">⌁<% if(typeof adminNotifUnread !== 'undefined' && adminNotifUnread > 0){ %><span class="notif-dot"></span><% } %></a>
+      <a class="ref-user-chip" href="/admin/profil" title="Profil">
+        <span><%= String(adminNama || 'A').trim().charAt(0).toUpperCase() %></span>
+        <b><%= adminNama || 'Administrator' %></b>
+      </a>
+    </div>
+  </div>
+
+  <main class="content admin-dashboard-compact ref-dashboard-content">
+    <section class="ref-dashboard" aria-label="Dashboard utama clean modern">
+      <section class="ref-hero-card">
+        <div class="ref-hero-copy">
+          <div class="ref-kicker"><span></span> Starlite Command UI</div>
+          <h1><span data-greeting>Selamat datang</span>,<br><strong><%= adminNama || 'Administrator Starlite' %></strong></h1>
+          <p>Ruang kendali operasional yang bersih untuk melihat prioritas, kalender, order, helpdesk, dan performa jaringan dalam satu layar.</p>
+          <div class="ref-hero-actions">
+            <a class="ref-primary" href="/admin/pemasangan">Buat Order Baru</a>
+            <a class="ref-secondary" href="/admin/helpdesk">Cek Helpdesk</a>
+          </div>
+        </div>
+        <div class="ref-hero-visual" aria-hidden="true">
+          <div class="ref-orbit"></div>
+          <div class="ref-tower"><span>✦</span><i></i></div>
+          <div class="ref-hill one"></div>
+          <div class="ref-hill two"></div>
+        </div>
+      </section>
+
+      <section class="ref-feature-row" aria-label="Akses cepat ringkas">
+        <a class="ref-feature-card" href="/admin/notifikasi">
+          <i>◌</i><b>Stay organized</b><small>Prioritas dan notifikasi rapi di satu tempat.</small>
+        </a>
+        <a class="ref-feature-card" href="/admin/pemasangan">
+          <i>▣</i><b>Kelola order</b><small>Assign teknisi dan pantau progres pemasangan.</small>
+        </a>
+        <a class="ref-feature-card" href="/admin/laporan">
+          <i>◫</i><b>Laporan cepat</b><small>Ringkasan operasional siap dibuka kapan saja.</small>
+        </a>
+      </section>
+
+      <section class="ref-kpi-row" aria-label="KPI operasional">
+        <a class="ref-kpi" href="/admin/pelanggan"><span>Pelanggan Aktif</span><b><%= totalPelanggan || 0 %></b><small>Estimasi MRR Rp<%= mrrEstimate %></small><em></em></a>
+        <a class="ref-kpi" href="/admin/pemasangan"><span>Order Aktif</span><b><%= o.aktif || 0 %></b><small><%= o.belum_assign || 0 %> belum assign</small><em></em></a>
+        <a class="ref-kpi warn" href="/admin/helpdesk"><span>Tiket Helpdesk</span><b><%= activeTickets %></b><small><%= stats.pending || 0 %> pending · <%= stats.proses || 0 %> proses</small><em></em></a>
+        <a class="ref-kpi" href="/admin/teknisi"><span>Selesai Hari Ini</span><b><%= o.selesai_hari_ini || 0 %></b><small>Pekerjaan lapangan selesai</small><em></em></a>
+      </section>
+
+      <section class="ref-panel ref-notifications">
+        <div class="ref-panel-head"><div><h2>Notifications</h2><p>Pantauan prioritas saat dashboard dibuka.</p></div><a href="/admin/notifikasi">Clear</a></div>
+        <div class="ref-notice-list">
+          <% if(criticalNotices.length === 0){ %>
+            <a class="ref-notice-item good" href="/admin/helpdesk"><i>✓</i><span><b>Operasional terlihat aman</b><small>Tidak ada notifikasi kritis saat ini.</small></span><em>Now</em></a>
+          <% } else { %>
+            <% criticalNotices.slice(0,4).forEach((n,idx) => { %>
+              <a class="ref-notice-item <%= n.tone || 'blue' %>" href="<%= n.href %>"><i><%= n.ico %></i><span><b><%= n.title %></b><small><%= n.sub %></small></span><em><%= idx===0 ? 'Baru' : 'Cek' %></em></a>
+            <% }) %>
+          <% } %>
+        </div>
+      </section>
+
+      <section class="ref-panel ref-assignments">
+        <div class="ref-panel-head"><div><h2>Assignments</h2><p>Ringkasan pekerjaan lapangan dan order.</p></div><a href="/admin/pemasangan">Edit</a></div>
+        <div class="ref-assignment-card">
+          <div><small>Motion board</small><b>Order pemasangan menunggu eksekusi</b></div>
+          <span>High</span>
+        </div>
+        <div class="ref-assignment-stats">
+          <div><b><%= o.belum_assign || 0 %></b><span>Belum assign</span></div>
+          <div><b><%= o.aktif || 0 %></b><span>Aktif</span></div>
+          <div><b><%= o.selesai_hari_ini || 0 %></b><span>Selesai</span></div>
+        </div>
+        <a class="ref-add-assignment" href="/admin/pemasangan">＋ Add new assignment</a>
+      </section>
+
+      <aside class="ref-calendar-card" aria-label="Kalender dashboard">
+        <div class="ref-calendar-top"><h2>Kalender</h2><a href="/admin/pemasangan">＋ Buat Order</a></div>
+        <div class="ref-calendar-month"><button type="button">‹</button><b><%= monthLabel %></b><button type="button">›</button></div>
+        <div class="ref-calendar-grid ref-calendar-days"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+        <div class="ref-calendar-grid">
+          <% calendarCells.forEach(c => { %>
+            <span class="ref-day <%= c.muted ? 'muted' : '' %> <%= c.today ? 'today' : '' %>"><%= c.day %></span>
+          <% }) %>
+        </div>
+        <div class="ref-agenda-head"><b>Agenda Hari Ini</b><small><%= todayLabel %></small><a href="/admin/pemasangan">Lihat semua</a></div>
+        <div class="ref-agenda-list">
+          <a href="/admin/helpdesk"><time>09:00</time><span><b>Review tiket prioritas</b><small>NOC Room</small></span><em>Berlangsung</em></a>
+          <a href="/admin/pemasangan"><time>11:00</time><span><b>Assign order pemasangan</b><small>Ruang Operasi</small></span><em>Terjadwal</em></a>
+          <a href="/admin/laporan"><time>15:00</time><span><b>Laporan harian operasional</b><small>Online meeting</small></span><em>Terjadwal</em></a>
+        </div>
+      </aside>
+
+      <section class="ref-panel ref-tasks">
+        <div class="ref-panel-head"><div><h2>Today tasks</h2><p>Tugas paling penting hari ini.</p></div><a href="/admin/activity">Share</a></div>
+        <div class="ref-task-list">
+          <a href="/admin/calon-pelanggan"><b>Validasi calon pelanggan</b><span><%= p.baru || 0 %> baru</span><meter min="0" max="100" value="70"></meter><em>Today</em></a>
+          <a href="/admin/pemasangan"><b>Assign teknisi order</b><span><%= o.belum_assign || 0 %> belum assign</span><meter min="0" max="100" value="45"></meter><em>Today</em></a>
+          <a href="/admin/warehouse"><b>Cek stok warehouse</b><span><%= summary.low_stock || 0 %> item menipis</span><meter min="0" max="100" value="55"></meter><em>Today</em></a>
+        </div>
+      </section>
+
+      <section class="ref-premium-card">
+        <div>✦</div>
+        <h2>Go command!</h2>
+        <p>Semua aksi utama tetap cepat tanpa bikin dashboard terasa penuh.</p>
+        <a href="/admin/laporan">Find out more</a>
+      </section>
+
+      <section class="ref-panel ref-network">
+        <div class="ref-panel-head"><div><h2>Aktivitas Jaringan</h2><p>Monitoring singkat performa layanan.</p></div><a href="/admin/network-map">Detail</a></div>
+        <div class="ref-network-stats">
+          <div><b>99,62%</b><span>Uptime</span></div>
+          <div><b>0,35%</b><span>Packet loss</span></div>
+          <div><b>23 ms</b><span>Latency avg</span></div>
+        </div>
+        <div class="ref-line-chart"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </section>
+
+      <section class="ref-panel ref-actions-card">
+        <div class="ref-panel-head"><div><h2>Quick actions</h2><p>Aksi cepat harian admin.</p></div></div>
+        <div class="ref-action-grid">
+          <button type="button" onclick="openModal('quickCustomerModal')">👥<span>Tambah Pelanggan</span></button>
+          <a href="/admin/pemasangan">▣<span>Buat Order</span></a>
+          <a href="/admin/helpdesk">◎<span>Buat Tiket</span></a>
+          <a href="/admin/teknisi">◇<span>Jadwal Teknisi</span></a>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="quickCustomerModal" onclick="if(event.target===this)closeModal('quickCustomerModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Tambah Pelanggan Cepat</div>
+        <div class="modal-sub">Untuk input cepat dari admin. Paket otomatis 200 Mbps / Rp100.000. Detail lengkap bisa diedit dari menu Pelanggan.</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('quickCustomerModal')">✕</button>
+    </div>
+    <form id="quickCustomerForm" action="/admin/pelanggan/tambah?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="status_pelanggan" value="aktif">
+      <div class="modal-body">
+        <div class="form-two">
+          <div class="fg">
+            <label>Nama pelanggan *</label>
+            <input type="text" name="nama" placeholder="Nama lengkap" required>
+          </div>
+          <div class="fg">
+            <label>No HP / WA *</label>
+            <input type="tel" name="no_hp" placeholder="08xx" required>
+          </div>
+          <div class="fg">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="opsional@email.com">
+          </div>
+          <div class="fg">
+            <label>ID Resmi Starlite</label>
+            <input type="text" name="id_pelanggan_starlite" placeholder="Opsional / boleh kosong dulu">
+          </div>
+          <div class="fg full">
+            <label>Alamat *</label>
+            <textarea name="alamat" placeholder="Alamat pemasangan" required></textarea>
+          </div>
+          <div class="fg full">
+            <label>Patokan</label>
+            <input type="text" name="patokan" placeholder="Contoh: dekat masjid, rumah warna biru">
+          </div>
+          <div class="fg full">
+            <label>Link Google Maps</label>
+            <input type="url" name="maps_url" placeholder="Otomatis dari GPS / boleh paste manual">
+          </div>
+          <div class="fg">
+            <label>Latitude</label>
+            <input type="text" name="latitude" placeholder="otomatis / opsional">
+          </div>
+          <div class="fg">
+            <label>Longitude</label>
+            <input type="text" name="longitude" placeholder="otomatis / opsional">
+          </div>
+          <div class="fg full">
+            <div class="location-box">
+              <button type="button" class="btn-ghost" onclick="fillCurrentLocation('quickCustomerForm')">📍 Ambil lokasi dari HP</button>
+              <div class="form-help" data-location-status>Tekan sekali supaya lokasi pelanggan mengikuti GPS HP dan link Maps terisi otomatis.</div>
+              <div class="location-preview" data-location-preview></div>
+            </div>
+          </div>
+          <div class="fg full">
+            <div class="id-box">Paket otomatis: 200 Mbps · Harga: Rp100.000</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="closeModal('quickCustomerModal')">Batal</button>
+        <button type="submit" class="btn-primary">Simpan Pelanggan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleSb(){ if(window.__starliteToggleSb) return window.__starliteToggleSb(); document.getElementById('sb').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function closeSb(){ if(window.__starliteCloseSb) return window.__starliteCloseSb(); document.getElementById('sb').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+function setTheme(t){
+  document.getElementById('body-root').classList.toggle('dark',t==='dark');
+  const l=document.getElementById('btnLight'), d=document.getElementById('btnDark');
+  if(l&&d){l.classList.toggle('on',t==='light');d.classList.toggle('on',t==='dark')}
+  localStorage.setItem('starlite-theme',t)
+}
+(function(){const t=localStorage.getItem('starlite-theme')||'light';setTheme(t)})();
+
+function updateCommandClock(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+  document.querySelectorAll('[data-greeting]').forEach(el => el.textContent = greeting);
+  const clock = now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+  document.querySelectorAll('[data-live-clock]').forEach(el => el.textContent = clock);
+}
+updateCommandClock();
+setInterval(updateCommandClock, 30000);
+
+</script>
+</body>
+</html>

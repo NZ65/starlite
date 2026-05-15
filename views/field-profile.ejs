@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Akun Saya • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+  <style>
+    .profile-app-shell{max-width:560px;margin:0 auto;padding:18px 14px 110px;}
+    .profile-app-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 18px;}
+    .profile-app-logo{display:flex;align-items:center;gap:10px;min-width:0;}.profile-app-logo img{height:54px;max-width:230px;object-fit:contain}.profile-bell{width:44px;height:44px;border:0;border-radius:17px;background:#fff;color:#0d6efd;box-shadow:0 12px 28px rgba(8,47,99,.08);display:grid;place-items:center;font-size:1.25rem;position:relative}.profile-bell:after{content:'';position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:#0d6efd;border:2px solid #fff}
+    .profile-main-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#083f9d,#0d6efd 65%,#38bdf8);border-radius:30px;padding:24px 18px;color:#fff;box-shadow:0 22px 52px rgba(8,47,99,.18);display:grid;grid-template-columns:116px 1fr;gap:16px;align-items:center}.profile-main-card:before{content:'';position:absolute;right:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.16)}.profile-main-card:after{content:'';position:absolute;right:12px;top:22px;width:180px;height:180px;background:url('/static/brand/starlite-mark.png') center/contain no-repeat;opacity:.12;filter:brightness(0) invert(1)}
+    .profile-photo{position:relative;z-index:1;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.18);border:5px solid rgba(255,255,255,.75);display:grid;place-items:center;overflow:hidden;font-size:2.4rem;font-weight:950;color:#fff;box-shadow:0 18px 38px rgba(0,0,0,.14)}.profile-photo img{width:100%;height:100%;object-fit:cover}.profile-camera{position:absolute;right:-2px;bottom:4px;width:40px;height:40px;border-radius:15px;background:#fff;color:#0d6efd;display:grid;place-items:center;box-shadow:0 12px 22px rgba(8,47,99,.22);font-size:1rem;z-index:2}.profile-info{position:relative;z-index:1;min-width:0}.profile-info h1{font-size:1.75rem;line-height:1.05;font-weight:950;letter-spacing:-.06em;margin-bottom:8px}.profile-role{display:inline-flex;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);font-weight:900;font-size:.78rem;margin-bottom:12px}.profile-info p{font-size:.82rem;color:rgba(255,255,255,.82);font-weight:750;line-height:1.5}.profile-info .mono{font-family:ui-monospace,SFMono-Regular,monospace}
+    .profile-card{background:#fff;border:1.5px solid #e7f1fb;border-radius:28px;box-shadow:0 18px 44px rgba(8,47,99,.07);margin-top:18px;overflow:hidden}.profile-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 20px 10px}.profile-card-head h2{font-size:1.25rem;font-weight:950;letter-spacing:-.05em;color:#082f63}.profile-card-head p{font-size:.76rem;color:#7690aa;font-weight:750;line-height:1.4;margin-top:3px}.edit-pill{border:0;background:#eaf5ff;color:#0d6efd;border-radius:16px;padding:10px 13px;font-weight:950;font-family:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+    .field-info-list{padding:0 20px 18px}.field-info-row{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid #edf4fb}.field-info-row:last-child{border-bottom:0}.field-info-icon{width:46px;height:46px;border-radius:16px;background:#eef7ff;color:#0d6efd;display:grid;place-items:center;font-size:1.25rem}.field-info-row b{display:block;color:#7b93ae;font-size:.78rem;font-weight:850;margin-bottom:3px}.field-info-row span{display:block;color:#0b2548;font-size:.94rem;font-weight:850;word-break:break-word}.chev{font-size:1.5rem;color:#9aacbf;font-weight:800}
+    .profile-actions{padding:4px 20px 18px}.profile-action{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;text-decoration:none;border-bottom:1px solid #edf4fb;color:#0b2548;padding:15px 0;background:transparent;border-top:0;border-left:0;border-right:0;width:100%;font:inherit;text-align:left;cursor:pointer}.profile-action:last-child{border-bottom:0}.profile-action i{width:46px;height:46px;border-radius:16px;background:#eef7ff;color:#0d6efd;display:grid;place-items:center;font-style:normal;font-size:1.18rem}.profile-action b{font-size:.96rem;font-weight:900}.profile-action.logout{color:#dc2626}.profile-action.logout i{background:#fff1f2;color:#dc2626}
+    .edit-panel{display:none}.edit-panel.show{display:block}.field-file{background:#f3f8fc;border:1.5px dashed #cfe3ef;border-radius:18px;padding:14px}.field-file input{width:100%;font-size:.82rem}.profile-check{display:flex;align-items:center;gap:9px;font-size:.82rem;color:#526d88;font-weight:850;margin:10px 0}.profile-check input{width:auto}.profile-form-body{padding:0 20px 20px}.profile-form-body .fg{margin-bottom:12px}.profile-form-body .fg input{font-size:16px}.tiny-note{font-size:.74rem;color:#7690aa;line-height:1.5;font-weight:750;margin-top:8px}
+    @media(max-width:420px){.profile-main-card{grid-template-columns:96px 1fr;padding:22px 16px}.profile-photo{width:94px;height:94px}.profile-camera{width:36px;height:36px}.profile-info h1{font-size:1.45rem}.profile-app-logo img{height:48px;max-width:210px}.profile-bell{width:40px;height:40px}.profile-app-shell{padding-left:12px;padding-right:12px}.profile-card{border-radius:24px}.profile-info p{font-size:.76rem}}
+  </style>
+</head>
+<body class="field-body <%= adminRole === 'teknisi' ? 'tech-app' : 'sales-app' %>">
+<main class="profile-app-shell">
+  <div class="profile-app-top">
+    <a href="<%= homeUrl %>" class="profile-bell" style="text-decoration:none;" title="Kembali">‹</a>
+    <div class="profile-app-logo"><img src="/static/brand/starlite-logo.png" alt="Starlite"></div>
+    <div class="profile-bell">🔔</div>
+  </div>
+
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+
+  <section class="profile-main-card">
+    <div class="profile-photo" id="fieldAvatarPreview" title="Klik untuk ubah foto" onclick="openFieldAvatarPicker()">
+      <% if(avatarUrl){ %><img src="<%= avatarUrl %>" alt="Foto profil"><% } else { %><%= userInitial %><% } %>
+      <span class="profile-camera">📷</span>
+    </div>
+    <div class="profile-info">
+      <h1><%= (userProfile && userProfile.nama) || adminNama || adminUser %></h1>
+      <div class="profile-role"><%= roleLabel %></div>
+      <p class="mono">ID Pengguna: <%= adminUser %></p>
+      <p>📍 <%= (userProfile && userProfile.area) || 'Area belum diisi' %></p>
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <div class="profile-card-head"><div><h2>Informasi Profil</h2><p>Data kontak dan area kerja.</p></div><button class="edit-pill" onclick="toggleEditProfile()">✎ Edit Profil</button></div>
+    <div class="field-info-list">
+      <div class="field-info-row"><div class="field-info-icon">✉️</div><div><b>Email</b><span><%= (userProfile && userProfile.email) || 'Belum diisi' %></span></div><div class="chev">›</div></div>
+      <div class="field-info-row"><div class="field-info-icon">📞</div><div><b>No. Telepon</b><span><%= (userProfile && userProfile.no_hp) || 'Belum diisi' %></span></div><div class="chev">›</div></div>
+      <div class="field-info-row"><div class="field-info-icon">📍</div><div><b>Area Kerja</b><span><%= (userProfile && userProfile.area) || 'Belum diisi' %></span></div><div class="chev">›</div></div>
+    </div>
+    <div class="edit-panel" id="editPanel">
+      <div class="profile-form-body">
+        <form action="<%= updateAction %>?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="avatar_cropped_data" value="">
+          <div class="fg"><label>Nama Lengkap</label><input name="nama" value="<%= (userProfile && userProfile.nama) || adminNama || '' %>" placeholder="Nama lengkap" required></div>
+          <div class="fg"><label>Email</label><input type="email" name="email" value="<%= (userProfile && userProfile.email) || '' %>" placeholder="email@domain.com"></div>
+          <div class="fg"><label>No HP / WhatsApp</label><input name="no_hp" value="<%= (userProfile && userProfile.no_hp) || '' %>" placeholder="08xxxx"></div>
+          <div class="fg"><label>Area</label><input name="area" value="<%= (userProfile && userProfile.area) || '' %>" placeholder="Area kerja"></div>
+          <div class="fg"><label>Foto Profil</label><div class="field-file"><input type="file" name="foto_profile" accept="image/*" data-avatar-crop-input data-avatar-preview="#fieldAvatarPreview"><div class="tiny-note">Pilih dari kamera/galeri, lalu crop lingkaran dan sesuaikan posisi foto sebelum disimpan.</div></div></div>
+          <% if(avatarUrl){ %><label class="profile-check"><input type="checkbox" name="hapus_foto" value="1"> Hapus foto profil saat ini</label><% } %>
+          <button class="field-submit" type="submit">Simpan Profil</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <div class="profile-actions">
+      <button class="profile-action" onclick="toggleEditProfile()"><i>👤</i><b>Edit Profil</b><span class="chev">›</span></button>
+      <button class="profile-action" onclick="togglePassword()"><i>🔒</i><b>Ganti Password</b><span class="chev">›</span></button>
+      <% if(adminRole === 'teknisi'){ %><a class="profile-action" href="/teknisi/material"><i>📦</i><b>Material Saya</b><span class="chev">›</span></a><% } %>
+      <a class="profile-action" href="<%= homeUrl %>"><i>↺</i><b>Riwayat Aktivitas</b><span class="chev">›</span></a>
+      <form method="POST" action="/admin/logout" style="display:contents;"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="profile-action logout" type="submit"><i>⇥</i><b>Logout</b><span class="chev">›</span></button></form>
+    </div>
+    <div class="edit-panel" id="passwordPanel">
+      <div class="profile-form-body">
+        <form action="<%= profileAction %>" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="fg"><label>Password Lama</label><input type="password" name="password_lama" placeholder="Password saat ini" required></div>
+          <div class="fg"><label>Password Baru</label><input type="password" name="password_baru" placeholder="Minimal 8 karakter" required></div>
+          <div class="fg"><label>Konfirmasi Password Baru</label><input type="password" name="password_konfirm" placeholder="Ulangi password baru" required></div>
+          <button class="field-submit" type="submit">Simpan Password</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<% if(adminRole === 'teknisi'){ %>
+<nav class="field-bottom-nav"><a href="/teknisi/home"><span>🏠</span>Home</a><a href="/teknisi/orders"><span>🧰</span>Order</a><a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a><a href="/teknisi/tickets"><span>🎫</span>Tiket</a><a class="on" href="/teknisi/profil"><span>👤</span>Akun</a></nav>
+<% } else { %>
+<nav class="field-bottom-nav"><a href="/sales/home"><span>🏠</span>Home</a><a href="/sales/prospects"><span>👥</span>Prospect</a><a class="nav-fab" href="/sales/prospect/new"><span>＋</span></a><a href="/sales/prospects?status=DIKIRIM_TEKNISI"><span>🧰</span>Status</a><a class="on" href="/sales/profil"><span>👤</span>Akun</a></nav>
+<% } %>
+<script src="/static/js/avatar-crop.js"></script>
+<script>
+function toggleEditProfile(){document.getElementById('editPanel').classList.toggle('show');}
+function openFieldAvatarPicker(){const p=document.getElementById('editPanel'); if(p && !p.classList.contains('show')) p.classList.add('show'); setTimeout(()=>document.querySelector('[data-avatar-crop-input]')?.click(),120);}
+function togglePassword(){document.getElementById('passwordPanel').classList.toggle('show');}
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Starlite Admin — User & Role</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+  <style>
+    .role-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.66rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid transparent;white-space:nowrap}
+    .role-superadmin{background:#faf5ff;color:#7c3aed;border-color:#e9d5ff}.role-administrator{background:var(--blue-50);color:var(--blue-700);border-color:var(--blue-100)}.role-helpdesk{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}.role-teknisi{background:#ecfdf5;color:#047857;border-color:#bbf7d0}.role-sales{background:#fff7ed;color:#c2410c;border-color:#fed7aa}.role-warehouse{background:#f8fafc;color:#334155;border-color:#e2e8f0}.role-viewer{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+    .u-av{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:900;color:white;flex-shrink:0}.pw-wrap{position:relative}.pw-wrap input{padding-right:42px}.pw-eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:.9rem;opacity:.45;transition:opacity .15s;padding:4px}.pw-eye:hover{opacity:.9}.user-meta{font-size:.72rem;color:var(--text-3);margin-top:2px}.status-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;font-size:.68rem;font-weight:900}.status-on{background:#ecfdf5;color:#047857}.status-off{background:#fff1f2;color:#be123c}.status-pill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.users-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.users-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.users-kpi{padding:14px;border-radius:18px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow)}.users-kpi b{font-size:1.35rem;letter-spacing:-.04em}.users-kpi span{display:block;margin-top:4px;color:var(--text-3);font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em}@media(max-width:860px){.users-summary{grid-template-columns:1fr 1fr}.table-actions{flex-direction:column;align-items:stretch}.table-actions .btn-ghost,.table-actions .btn-danger{width:100%;justify-content:center}}
+    .role-menu-card{padding:18px;border-radius:24px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px}.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.role-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:142px;padding:18px 14px;border-radius:22px;text-decoration:none;color:var(--text);border:1.7px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.78));transition:.18s ease;overflow:hidden}.role-card:hover,.role-card.on{transform:translateY(-2px);box-shadow:0 18px 34px rgba(15,23,42,.08)}.role-card.on{border-color:var(--blue-300);background:linear-gradient(180deg,var(--blue-50),rgba(255,255,255,.92))}.role-card:after{content:'›';position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:1.7rem;font-weight:900;color:var(--text-3)}.role-icon{width:54px;height:54px;border-radius:19px;display:flex;align-items:center;justify-content:center;font-size:1.55rem;margin-bottom:10px}.role-title{font-size:.95rem;font-weight:950;letter-spacing:-.03em;text-align:center}.role-count{margin-top:10px;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:.72rem;font-weight:950}.tone-purple{border-color:#e9d5ff}.tone-purple .role-icon,.tone-purple .role-count{background:#faf5ff;color:#7c3aed}.tone-blue{border-color:#bfdbfe}.tone-blue .role-icon,.tone-blue .role-count{background:#eff6ff;color:#1d4ed8}.tone-green{border-color:#bbf7d0}.tone-green .role-icon,.tone-green .role-count{background:#ecfdf5;color:#047857}.tone-orange{border-color:#fed7aa}.tone-orange .role-icon,.tone-orange .role-count{background:#fff7ed;color:#c2410c}.tone-cyan{border-color:#bae6fd}.tone-cyan .role-icon,.tone-cyan .role-count{background:#ecfeff;color:#0e7490}.tone-pink{border-color:#fecdd3}.tone-pink .role-icon,.tone-pink .role-count{background:#fff1f2;color:#be123c}.tone-indigo{border-color:#c7d2fe}.tone-indigo .role-icon,.tone-indigo .role-count{background:#eef2ff;color:#4f46e5}.tone-gray{border-color:#e2e8f0}.tone-gray .role-icon,.tone-gray .role-count{background:#f8fafc;color:#475569}.selected-users{padding:18px;border-radius:24px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow)}.role-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.user-card-list{display:grid;grid-template-columns:1fr;gap:12px}.user-row-card{display:grid;grid-template-columns:minmax(190px,1.2fr) minmax(120px,.7fr) minmax(180px,1fr) auto;gap:12px;align-items:center;padding:14px;border-radius:18px;border:1.5px solid var(--border);background:rgba(248,252,255,.72)}.user-main{display:flex;align-items:center;gap:11px;min-width:0}.user-name{font-weight:950;letter-spacing:-.03em}.user-handle{font-size:.75rem;color:var(--text-3);font-weight:800;margin-top:3px}.user-contact{font-size:.73rem;color:var(--text-2);font-weight:750;line-height:1.55}.user-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.front-hint{border:1.5px dashed var(--border);background:rgba(255,255,255,.58);border-radius:20px;padding:14px;color:var(--text-3);font-weight:850;font-size:.82rem;line-height:1.55;margin-top:14px}.back-to-roles{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:900;color:var(--blue-700);background:var(--blue-50);border:1.5px solid var(--blue-100);padding:8px 12px;border-radius:999px}@media(max-width:860px){.users-summary{grid-template-columns:1fr 1fr}.role-grid{grid-template-columns:1fr 1fr;gap:10px}.role-card{min-height:126px;padding:14px 10px}.role-icon{width:46px;height:46px;border-radius:16px;font-size:1.3rem}.user-row-card{grid-template-columns:1fr;align-items:stretch}.user-actions{justify-content:flex-start}.table-actions{flex-direction:column;align-items:stretch}.table-actions .btn-ghost,.table-actions .btn-danger{width:100%;justify-content:center}}
+  </style>
+</head>
+<body id="body-root">
+<%
+  const totalUsers = users.length;
+  const activeUsers = users.filter(u => u.aktif !== false).length;
+  const pendingUsers = users.filter(u => u.aktif === false && (u.registration_status || 'pending') !== 'rejected').length;
+  const techUsers = users.filter(u => u.role === 'teknisi').length;
+  const salesUsers = users.filter(u => u.role === 'sales').length;
+  const selectedSection = (typeof section !== 'undefined' ? section : '') || '';
+  const isPendingUser = (u) => u.aktif === false && (u.registration_status || 'pending') !== 'rejected';
+  const roleCount = (role) => users.filter(u => u.role === role).length;
+  const roleMenus = [
+    { key:'superadmin', title:'Superadmin', icon:'⭐', tone:'purple', count:roleCount('superadmin'), desc:'Akses penuh' },
+    { key:'admin', title:'Admin', icon:'🔑', tone:'blue', count:roleCount('administrator'), desc:'Owner/admin' },
+    { key:'teknisi', title:'Teknisi', icon:'🛠️', tone:'green', count:roleCount('teknisi'), desc:'Tim lapangan' },
+    { key:'sales', title:'Sales', icon:'📣', tone:'orange', count:roleCount('sales'), desc:'Akuisisi pelanggan' },
+    { key:'warehouse', title:'Warehouse', icon:'📦', tone:'cyan', count:roleCount('warehouse'), desc:'Gudang material' },
+    { key:'helpdesk', title:'Helpdesk', icon:'🎧', tone:'indigo', count:roleCount('helpdesk'), desc:'Tiket pelanggan' },
+    { key:'viewer', title:'Viewer', icon:'👁️', tone:'gray', count:roleCount('viewer'), desc:'Akses baca laporan' },
+    { key:'pending', title:'Menunggu ACC', icon:'⏳', tone:'pink', count:pendingUsers, desc:'Approval Telegram' }
+  ];
+  const activeMenu = roleMenus.find(r => r.key === selectedSection);
+  const filteredUsers = selectedSection === 'pending' ? users.filter(isPendingUser) : selectedSection === 'admin' ? users.filter(u => u.role === 'administrator') : selectedSection ? users.filter(u => u.role === selectedSection) : [];
+  const avColors=['#2354e6','#7c3aed','#10b981','#f59e0b','#ef4444','#0ea5e9'];
+  const roleIcon = (role) => role==='superadmin'?'⭐':role==='teknisi'?'🛠️':role==='warehouse'?'📦':role==='sales'?'📣':role==='helpdesk'?'🎧':role==='viewer'?'👁️':'🔑';
+%>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'users', adminRole, adminNama }) %>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <button class="ham-btn" onclick="toggleSb()">☰</button>
+      <button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button>
+      <nav class="top-left">
+        <a href="/admin" class="top-link">Dashboard</a>
+        <a href="/admin/pelanggan" class="top-link">Pelanggan</a>
+        <a href="/admin/users" class="top-link on">User & Role</a>
+      </nav>
+      <div class="mobile-only" style="font-weight:900;letter-spacing:-.03em;">User & Role</div>
+    </div>
+    <div class="top-right">
+      <div class="top-theme">
+        <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+        <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+      </div>
+      <a class="ic-btn" href="/admin/notifikasi" title="Notifikasi">🔔</a>
+      <a class="ic-btn" href="/admin/profil" title="Profil">👤</a>
+    </div>
+  </div>
+
+  <main class="content">
+    <div class="page-head users-toolbar">
+      <div>
+        <div class="page-title">User & Role</div>
+        <div class="page-sub">Kelola akun, approval pendaftaran Telegram, dan reset password staff.</div>
+      </div>
+      <button type="button" class="btn-primary" onclick="openModal('addUserModal')">➕ Tambah Akun Internal</button>
+    </div>
+
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+
+    <div class="notice-banner">
+      <span style="font-size:1.45rem;">⭐</span>
+      <div>
+        <div style="font-size:.86rem;font-weight:900;color:#6d28d9;margin-bottom:2px;">Pendaftaran akun lewat Telegram</div>
+        <div style="font-size:.76rem;color:#7c3aed;font-weight:700;line-height:1.55;">Teknisi, sales, warehouse, dan admin/owner daftar dari bot Telegram dengan alur tanya-jawab: <b>/daftar → nama → pilih role inline → WA opsional → Gmail → OKE</b>. Satu akun Telegram hanya bisa daftar 1x dan wajib menunggu konfirmasi KULTIVATOR / superadmin.</div>
+      </div>
+    </div>
+
+    <section class="users-summary">
+      <div class="users-kpi"><b><%= totalUsers %></b><span>Total user</span></div>
+      <div class="users-kpi"><b><%= activeUsers %></b><span>User aktif</span></div>
+      <div class="users-kpi"><b><%= pendingUsers %></b><span>Menunggu ACC</span></div>
+      <div class="users-kpi"><b><%= techUsers + salesUsers %></b><span>Sales + teknisi</span></div>
+    </section>
+
+    <section class="role-menu-card">
+      <div class="role-list-head">
+        <div>
+          <div class="ch-title">🧩 Menu Role</div>
+          <div class="ch-sub">Pilih bagian dulu supaya halaman depan tetap bersih. Daftar user tidak ditampilkan campur.</div>
+        </div>
+        <% if(selectedSection){ %><a href="/admin/users" class="back-to-roles">← Semua menu</a><% } %>
+      </div>
+      <div class="role-grid">
+        <% roleMenus.forEach((r)=>{ %>
+          <a class="role-card tone-<%= r.tone %> <%= selectedSection===r.key ? 'on' : '' %>" href="/admin/users?section=<%= r.key %>">
+            <div class="role-icon"><%= r.icon %></div>
+            <div class="role-title"><%= r.title %></div>
+            <div class="role-count"><%= r.count %> User</div>
+          </a>
+        <% }) %>
+      </div>
+      <% if(!selectedSection){ %>
+        <div class="front-hint">Klik salah satu kotak role untuk melihat dan mengelola user pada bagian itu. Menu utama dibuat clean supaya tidak penuh tabel panjang.</div>
+      <% } %>
+    </section>
+
+    <% if(selectedSection){ %>
+    <section class="selected-users">
+      <div class="role-list-head">
+        <div>
+          <div class="ch-title"><%= activeMenu ? activeMenu.icon + ' ' + activeMenu.title : '👥 User' %></div>
+          <div class="ch-sub"><%= activeMenu ? activeMenu.desc : 'Daftar user' %> • <%= filteredUsers.length %> user</div>
+        </div>
+        <a href="/admin/users" class="back-to-roles">← Kembali</a>
+      </div>
+
+      <% if(filteredUsers.length===0){ %>
+        <div class="empty-state"><div class="ei">👤</div><p>Belum ada user di bagian ini.</p></div>
+      <% } else { %>
+        <div class="user-card-list">
+          <% filteredUsers.forEach((u,i)=>{ const regStatus = u.registration_status || (u.aktif === false ? 'pending' : 'approved'); %>
+            <div class="user-row-card">
+              <div class="user-main">
+                <div class="u-av" style="background:<%= avColors[i%avColors.length] %>"><%= (u.nama||u.username||'U')[0].toUpperCase() %></div>
+                <div style="min-width:0;">
+                  <div class="user-name"><%= u.nama||u.username %></div>
+                  <div class="user-handle">@<%= u.username %></div>
+                  <div class="user-meta"><%= u.area || 'Area belum diisi' %></div>
+                </div>
+              </div>
+              <div>
+                <span class="role-badge role-<%= u.role %>"><%= roleIcon(u.role) %> <%= u.role %></span><br>
+                <span style="margin-top:8px" class="status-pill <%= regStatus === 'rejected' ? 'status-off' : (u.aktif === false ? 'status-off' : 'status-on') %>"><%= regStatus === 'rejected' ? 'Ditolak' : (u.aktif === false ? 'Menunggu ACC' : 'Aktif') %></span>
+              </div>
+              <div class="user-contact">
+                <b>Kontak</b><br>
+                <%= u.no_hp || '-' %><br>
+                <%= u.email || '-' %>
+                <% if(u.telegram_chat_id){ %><br><span class="tc-id">TG: <%= u.telegram_chat_id %></span><% } %>
+                <br><span class="tc-date"><%= u.created_at ? new Date(u.created_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '-' %></span>
+              </div>
+              <div class="user-actions">
+                <% if(u.aktif === false && adminRole === 'superadmin' && (u.registration_status || 'pending') !== 'rejected'){ %>
+                <form action="/admin/users/approve/<%= u.id %>" method="POST" style="display:inline-flex;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn-primary">✅ ACC</button>
+                </form>
+                <form action="/admin/users/tolak/<%= u.id %>" method="POST" onsubmit="return confirm('Tolak pendaftaran <%= u.username %>?')" style="display:inline-flex;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn-danger">✖ Tolak</button>
+                </form>
+                <% } %>
+                <button type="button" class="btn-ghost" onclick="openEditUser(this)"
+                  data-id="<%= u.id %>"
+                  data-username="<%= u.username %>"
+                  data-nama="<%= u.nama || '' %>"
+                  data-email="<%= u.email || '' %>"
+                  data-no_hp="<%= u.no_hp || '' %>"
+                  data-telegram_chat_id="<%= u.telegram_chat_id || '' %>"
+                  data-area="<%= u.area || '' %>"
+                  data-role="<%= u.role %>"
+                  data-aktif="<%= u.aktif === false ? 'false' : 'true' %>"
+                  data-self="<%= u.username === adminUser ? 'true' : 'false' %>">✏️ Edit</button>
+                <% if(u.username !== adminUser){ %>
+                <form action="/admin/users/hapus/<%= u.id %>" method="POST" onsubmit="return confirm('Hapus user <%= u.username %>?')" style="display:inline-flex;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn-danger">🗑 Hapus</button>
+                </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+    <% } %>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="addUserModal" onclick="if(event.target===this)closeModal('addUserModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><div class="modal-title">Tambah Akun Internal</div><div class="modal-sub">Untuk helpdesk, viewer, atau superadmin. Sales, teknisi, warehouse, dan admin/owner daftar lewat Telegram step-by-step.</div></div>
+      <button type="button" class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <form action="/admin/users/tambah" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="modal-body">
+        <div class="form-two">
+          <div class="fg"><label>Nama Lengkap *</label><input type="text" name="nama" placeholder="Nama user" required></div>
+          <div class="fg"><label>Username *</label><input type="text" name="username" placeholder="username_unik" required oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')"></div>
+          <div class="fg"><label>Email</label><input type="email" name="email" placeholder="opsional@email.com"></div>
+          <div class="fg"><label>No HP / WA</label><input type="tel" name="no_hp" placeholder="08xx"></div>
+          <div class="fg"><label>Telegram Chat ID</label><input type="text" name="telegram_chat_id" placeholder="Untuk teknisi / grup"></div>
+          <div class="fg"><label>Area</label><input type="text" name="area" placeholder="Contoh: Brebes Kota"></div>
+          <div class="fg"><label>Password *</label><div class="pw-wrap"><input type="password" id="newPw" name="password" placeholder="Min. 8 karakter" required minlength="8"><button type="button" class="pw-eye" onclick="togglePw('newPw',this)">👁️</button></div></div>
+          <div class="fg"><label>Role</label><select name="role"><option value="helpdesk">🎧 Helpdesk — Monitor tiket</option><option value="viewer">👁️ Viewer — Lihat laporan</option><option value="superadmin">⭐ Superadmin — Akses penuh</option></select><small style="display:block;margin-top:7px;color:var(--text-3);font-weight:800;line-height:1.45;">Sales, teknisi, warehouse, dan admin/owner wajib daftar lewat Telegram lalu di-ACC superadmin.</small></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn-ghost" onclick="closeModal('addUserModal')">Batal</button><button type="submit" class="btn-primary">Tambah User</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editUserModal" onclick="if(event.target===this)closeModal('editUserModal')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><div class="modal-title">Edit User</div><div class="modal-sub">Username dikunci supaya riwayat order/tiket tidak putus. Isi password baru hanya jika ingin reset akun Telegram.</div></div>
+      <button type="button" class="modal-close" onclick="closeModal('editUserModal')">✕</button>
+    </div>
+    <form action="/admin/users/edit/0" method="POST" id="editUserForm">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="role" id="editRoleHidden" disabled>
+      <input type="hidden" name="aktif" id="editAktifHidden" disabled>
+      <div class="modal-body">
+        <div class="form-two">
+          <div class="fg"><label>Username</label><div class="id-box" id="editUsernameBox">@username</div></div>
+          <div class="fg"><label>Status</label><label class="switch-line"><input type="checkbox" name="aktif" value="true" id="editAktif"> Akun aktif</label></div>
+          <div class="fg"><label>Nama Lengkap *</label><input type="text" name="nama" id="editNama" required></div>
+          <div class="fg"><label>Role</label><select name="role" id="editRole"><option value="sales">📣 Sales</option><option value="helpdesk">🎧 Helpdesk</option><option value="teknisi">🛠️ Teknisi</option><option value="administrator">🔑 Administrator</option><option value="warehouse">📦 Warehouse</option><option value="viewer">👁️ Viewer</option><option value="superadmin">⭐ Superadmin</option></select></div>
+          <div class="fg"><label>Email</label><input type="email" name="email" id="editEmail"></div>
+          <div class="fg"><label>No HP / WA</label><input type="tel" name="no_hp" id="editNoHp"></div>
+          <div class="fg"><label>Telegram Chat ID</label><input type="text" name="telegram_chat_id" id="editTelegram"></div>
+          <div class="fg"><label>Area</label><input type="text" name="area" id="editArea"></div>
+          <div class="fg full"><label>Password Baru</label><div class="pw-wrap"><input type="password" name="password" id="editPw" placeholder="Kosongkan jika tidak ingin reset" minlength="8"><button type="button" class="pw-eye" onclick="togglePw('editPw',this)">👁️</button></div></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn-ghost" onclick="closeModal('editUserModal')">Batal</button><button type="submit" class="btn-primary">Simpan Perubahan</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const ADMIN_ROLE = '<%= adminRole %>';
+function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');document.getElementById('btnLight')?.classList.toggle('on',t==='light');document.getElementById('btnDark')?.classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t);}
+(function(){const t=localStorage.getItem('starlite-theme')||'light';setTheme(t);})();
+function togglePw(id,btn){const inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password';btn.textContent=inp.type==='password'?'👁️':'🙈';}
+function openEditUser(btn){
+  const d=btn.dataset;
+  const form=document.getElementById('editUserForm');
+  form.action='/admin/users/edit/'+encodeURIComponent(d.id);
+  document.getElementById('editUsernameBox').textContent='@'+(d.username||'');
+  document.getElementById('editNama').value=d.nama||'';
+  document.getElementById('editEmail').value=d.email||'';
+  document.getElementById('editNoHp').value=d.no_hp||'';
+  document.getElementById('editTelegram').value=d.telegram_chat_id||'';
+  document.getElementById('editArea').value=d.area||'';
+  document.getElementById('editRole').value=d.role||'viewer';
+  document.getElementById('editAktif').checked=d.aktif!=='false';
+  document.getElementById('editPw').value='';
+  const isSelf=d.self==='true';
+  document.getElementById('editRole').disabled=isSelf;
+  document.getElementById('editAktif').disabled=isSelf || ADMIN_ROLE !== 'superadmin';
+  const rh=document.getElementById('editRoleHidden');
+  const ah=document.getElementById('editAktifHidden');
+  rh.disabled=!isSelf; rh.value=d.role||'viewer';
+  ah.disabled=!isSelf; ah.value=(d.aktif!=='false')?'true':'false';
+  openModal('editUserModal');
+}
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

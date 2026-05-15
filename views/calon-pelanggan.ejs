@@ -1,0 +1,137 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calon Pelanggan • Starlite</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><%- include('_style') %></head><body class="calon-page clean-panel-page">
+<%- include('_sidebar', { page:'calon', csrfToken, adminNama, adminRole, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <button class="ham-btn" type="button" onclick="toggleSb()">☰</button>
+      <button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button>
+      <div style="min-width:0;">
+        <div class="top-title">Starlite Prospect</div>
+        <div class="top-sub">Kelola calon pelanggan, assign pemasangan, dan aktivasi dari Starlite Hub.</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <% if(adminRole!=='sales'){ %><a class="btn-ghost" href="/admin/pemasangan">🧰 Order Pemasangan</a><% } %>
+      <button class="btn-primary" type="button" onclick="openModal('modalTambahProspect')">+ Tambah Prospect</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="op-hero">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">✨ Prospect Control</div>
+          <h1 class="op-title">Prospect rapi, follow up lebih cepat.</h1>
+          <p class="op-sub">Halaman depan dibuat seperti Report Center: lihat kategori dulu, lalu buka daftar calon pelanggan yang benar-benar perlu ditangani.</p>
+        </div>
+        <div class="op-hero-actions">
+          <button class="btn-primary" type="button" onclick="openModal('modalTambahProspect')">+ Tambah Calon</button>
+          <% if(adminRole!=='sales'){ %><a class="btn-ghost" href="/admin/pemasangan">Lihat WO</a><% } %>
+        </div>
+      </div>
+    </section>
+
+    <div class="op-stat-grid">
+      <% const statMap = Object.fromEntries((stats||[]).map(x=>[x.status, x.total])); %>
+      <a class="op-stat" style="--acc:#0ea5e9" href="/admin/calon-pelanggan?status=BARU"><span>Baru</span><b><%= statMap.BARU || 0 %></b><small>prospect masuk</small></a>
+      <a class="op-stat" style="--acc:#f59e0b" href="/admin/calon-pelanggan?status=SIAP_PASANG"><span>Siap Pasang</span><b><%= statMap.SIAP_PASANG || 0 %></b><small>butuh assign</small></a>
+      <a class="op-stat" style="--acc:#6366f1" href="/admin/calon-pelanggan?status=DIKIRIM_TEKNISI"><span>Ke Teknisi</span><b><%= statMap.DIKIRIM_TEKNISI || 0 %></b><small>dalam proses WO</small></a>
+      <a class="op-stat" style="--acc:#10b981" href="/admin/calon-pelanggan?status=AKTIF"><span>Aktif</span><b><%= statMap.AKTIF || 0 %></b><small>sudah jadi pelanggan</small></a>
+    </div>
+
+    <section class="op-card">
+      <div class="op-card-head">
+        <div>
+          <div class="op-card-title">Detail Prospect Terpilih</div>
+          <div class="op-card-sub">Daftar mengikuti kategori/status yang dipilih. Mobile dibuat compact agar tidak terasa penuh.</div>
+        </div>
+        <form class="op-search" method="GET">
+          <input name="q" value="<%= q||'' %>" placeholder="Cari nama, kode, atau HP">
+          <select name="status">
+            <option value="">Semua status</option>
+            <% ['BARU','VALIDASI','SIAP_PASANG','DIJADWALKAN','DIKIRIM_TEKNISI','PROSES_PASANG','MENUNGGU_AKTIVASI','AKTIF','PENDING','GAGAL_PASANG','BATAL'].forEach(st=>{ %>
+              <option value="<%= st %>" <%= status===st?'selected':'' %>><%= prospectStatusLabel(st) %></option>
+            <% }) %>
+          </select>
+          <button class="btn-ghost">Filter</button>
+        </form>
+      </div>
+
+      <div class="tscroll op-desktop-table">
+        <table class="tbl">
+          <thead><tr><th>Kode</th><th>Nama</th><th>Status</th><th>Teknisi / WO</th><th>Sales</th><th>Tanggal</th><th></th></tr></thead>
+          <tbody>
+            <% prospects.forEach(p=>{ %>
+              <tr>
+                <td class="tc-id"><%= p.kode_prospect %></td>
+                <td><div class="tc-name"><%= p.nama %></div><div class="tc-date"><%= p.no_hp || '-' %> • <%= p.area || 'Tanpa area' %></div></td>
+                <td><span class="badge <%= p.status==='AKTIF'?'badge-selesai':(p.status==='DIKIRIM_TEKNISI'||p.status==='PROSES_PASANG'?'badge-proses':(p.status==='BATAL'||p.status==='GAGAL_PASANG'?'badge-batal':'badge-pending')) %>"><%= prospectStatusLabel(p.status) %></span></td>
+                <td><%= p.teknisi_nama || '-' %><div class="tc-date"><%= p.kode_order || 'Belum ada WO' %> <%= p.order_status ? '('+orderStatusLabel(p.order_status)+')' : '' %></div></td>
+                <td><%= p.created_by || '-' %></td>
+                <td class="tc-date"><%= formatTgl(p.created_at) %></td>
+                <td><div class="op-table-actions"><a class="btn-mini" href="/admin/calon-pelanggan/<%= p.id %>">Detail</a><% if(p.status!=='AKTIF'){ %><form action="/admin/calon-pelanggan/hapus/<%= p.id %>" method="POST" onsubmit="return confirm('Hapus prospect <%= p.kode_prospect %>? Data WO yang terkait juga ikut dibersihkan.')" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger" type="submit">Hapus</button></form><% } %></div></td>
+              </tr>
+            <% }) %>
+            <% if(!prospects.length){ %><tr><td colspan="7" class="op-empty">Belum ada data calon pelanggan.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="op-card-body op-mobile-list">
+        <% prospects.forEach(p=>{ %>
+          <article class="op-item">
+            <div class="op-item-top">
+              <div><span class="op-code"><%= p.kode_prospect %></span><h3><%= p.nama %></h3><p><%= p.no_hp || '-' %> • <%= p.area || 'Tanpa area' %></p></div>
+              <span class="badge <%= p.status==='AKTIF'?'badge-selesai':(p.status==='DIKIRIM_TEKNISI'||p.status==='PROSES_PASANG'?'badge-proses':(p.status==='BATAL'||p.status==='GAGAL_PASANG'?'badge-batal':'badge-pending')) %>"><%= prospectStatusLabel(p.status) %></span>
+            </div>
+            <div class="op-item-meta">
+              <div class="op-mini"><small>WO / Teknisi</small><b><%= p.kode_order || 'Belum ada WO' %><br><%= p.teknisi_nama || '-' %></b></div>
+              <div class="op-mini"><small>Masuk</small><b><%= formatTgl(p.created_at) %></b></div>
+            </div>
+            <div class="op-item-actions"><a class="btn-mini" href="/admin/calon-pelanggan/<%= p.id %>">Buka Detail</a><% if(p.maps_url){ %><a class="btn-ghost native-map-link" href="<%= p.maps_url %>" data-map-link data-url="<%= p.maps_url %>" data-label="<%= p.nama %>">Maps</a><% } %><% if(p.status!=='AKTIF'){ %><form action="/admin/calon-pelanggan/hapus/<%= p.id %>" method="POST" onsubmit="return confirm('Hapus prospect <%= p.kode_prospect %>?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger" type="submit">Hapus</button></form><% } %></div>
+          </article>
+        <% }) %>
+        <% if(!prospects.length){ %><div class="op-empty">Belum ada data calon pelanggan.</div><% } %>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modalTambahProspect" onclick="if(event.target===this)closeModal('modalTambahProspect')">
+  <div class="modal-card op-modal-wide">
+    <div class="modal-head"><div><div class="modal-title">Tambah Calon Pelanggan</div><div class="modal-sub">Paket otomatis <%= paketDefaultLabel() %>. Sales tidak perlu pilih paket agar data konsisten.</div></div><button class="modal-close" type="button" onclick="closeModal('modalTambahProspect')">✕</button></div>
+    <form id="formTambahProspect" action="/admin/calon-pelanggan/tambah?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="modal-body">
+        <div class="form-two">
+          <div class="fg"><label>Nama *</label><input name="nama" required></div>
+          <div class="fg"><label>No HP *</label><input name="no_hp" required placeholder="08xxxx"></div>
+          <div class="fg"><label>Email</label><input name="email" type="email"></div>
+          <div class="fg"><label>Area</label><input name="area" value="AMBOWETAN" placeholder="Area kerja"></div>
+          <div class="fg full"><label>Alamat *</label><textarea name="alamat" required></textarea></div>
+          <div class="fg"><label>Patokan</label><input name="patokan" placeholder="Rumah biru dekat masjid"></div>
+          <div class="fg"><label>Maps URL</label><input name="maps_url" placeholder="Link Google Maps otomatis dari GPS"></div>
+          <div class="fg"><label>Latitude</label><input name="latitude" placeholder="otomatis / opsional"></div>
+          <div class="fg"><label>Longitude</label><input name="longitude" placeholder="otomatis / opsional"></div>
+          <div class="fg full">
+            <div class="location-box">
+              <button class="btn-ghost" type="button" onclick="fillCurrentLocation('formTambahProspect')">📍 Ambil lokasi dari HP</button>
+              <div class="form-help" data-location-status>Tekan sekali untuk mengisi latitude, longitude, dan link Google Maps otomatis.</div>
+              <div class="location-preview" data-location-preview></div>
+            </div>
+          </div>
+          <div class="fg full"><label>Catatan Sales</label><textarea name="catatan_sales" placeholder="Keterangan tambahan untuk teknisi"></textarea></div>
+          <div class="fg"><label>Foto KTP</label><input type="file" name="foto_ktp" accept="image/*,.pdf"></div>
+          <div class="fg"><label>Foto Rumah</label><input type="file" name="foto_rumah" accept="image/*"></div>
+          <div class="fg"><label>Foto Patokan</label><input type="file" name="foto_patokan" accept="image/*"></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalTambahProspect')">Batal</button><button class="btn-primary" type="submit">Simpan Prospect</button></div>
+    </form>
+  </div>
+</div>
+</body></html>

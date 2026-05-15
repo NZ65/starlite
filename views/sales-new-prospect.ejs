@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Tambah Calon • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f5aa6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body sales-app">
+<main class="field-shell">
+  <header class="field-page-head">
+    <a href="/sales/home">‹</a>
+    <div>
+      <h1>Tambah Calon</h1>
+      <p>Input cepat pelanggan baru. Paket otomatis.</p>
+    </div>
+  </header>
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+  <form id="formSalesProspect" class="field-form-card" action="/sales/prospect/new?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+    <div class="field-section-title">Data pelanggan</div>
+    <div class="fg"><label>Nama *</label><input name="nama" required placeholder="Nama calon pelanggan"></div>
+    <div class="fg"><label>No HP *</label><input name="no_hp" required placeholder="08xxxx"></div>
+    <div class="fg"><label>Email</label><input name="email" type="email" placeholder="Opsional"></div>
+    <div class="field-section-title">Alamat & lokasi</div>
+    <div class="fg"><label>Alamat *</label><textarea name="alamat" required placeholder="Alamat lengkap"></textarea></div>
+    <div class="fg"><label>Patokan</label><input name="patokan" placeholder="Contoh: dekat masjid / rumah biru"></div>
+    <div class="fg"><label>Maps URL</label><input name="maps_url" placeholder="Link Google Maps otomatis dari GPS"></div>
+    <div class="location-box">
+      <button class="field-secondary" type="button" onclick="fillCurrentLocation('formSalesProspect')">📍 Ambil lokasi dari HP</button>
+      <div class="form-help" data-location-status>Tekan sekali agar lokasi mengikuti GPS HP dan link Maps otomatis terisi.</div>
+      <div class="location-preview" data-location-preview></div>
+    </div>
+    <div class="field-two"><div class="fg"><label>Latitude</label><input name="latitude" placeholder="otomatis"></div><div class="fg"><label>Longitude</label><input name="longitude" placeholder="otomatis"></div></div>
+    <div class="fg"><label>Area</label><input name="area" value="AMBOWETAN" placeholder="Area kerja"></div>
+    <div class="fg"><label>Paket otomatis</label><div class="id-box"><%= paketDefaultLabel() %></div></div>
+    <div class="field-section-title">Lampiran</div>
+    <div class="fg"><label>Foto KTP</label><input type="file" name="foto_ktp" accept="image/*,.pdf"></div>
+    <div class="fg"><label>Foto Rumah</label><input type="file" name="foto_rumah" accept="image/*"></div>
+    <div class="fg"><label>Foto Patokan</label><input type="file" name="foto_patokan" accept="image/*"></div>
+    <div class="fg"><label>Catatan Sales</label><textarea name="catatan_sales" placeholder="Keterangan tambahan"></textarea></div>
+    <button class="field-submit" type="submit">Simpan Calon Pelanggan</button>
+  </form>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/sales/home"><span>🏠</span>Home</a>
+  <a href="/sales/prospects"><span>👥</span>Prospect</a>
+  <a class="nav-fab on" href="/sales/prospect/new"><span>＋</span></a>
+  <a href="/sales/prospects?status=DIKIRIM_TEKNISI"><span>🧰</span>Status</a>
+  <a href="/sales/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

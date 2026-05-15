@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title><%= order.kode_order %> • Teknisi App</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+  <style>
+    .wo-head{display:flex;align-items:center;gap:16px;padding:18px 2px 16px;position:sticky;top:0;background:#f4fbff;z-index:20}.wo-back{width:44px;height:44px;border-radius:16px;background:#fff;border:1px solid #d9eefc;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#09213f;font-size:1.6rem;font-weight:900;box-shadow:0 10px 24px rgba(8,47,99,.08)}.wo-title{font-size:1.35rem;font-weight:900;letter-spacing:-.05em;color:#071f3c;line-height:1}.wo-sub{font-size:.72rem;color:#7892a8;font-weight:800;margin-top:5px}
+    .wo-customer,.wo-flow-card,.wo-work-card,.wo-form-card{background:#fff;border:1px solid #d9eefc;border-radius:28px;padding:18px;box-shadow:0 20px 42px rgba(8,47,99,.08);margin-bottom:14px;overflow:hidden}.wo-customer h2{font-size:1.18rem;font-weight:900;letter-spacing:-.03em;margin-bottom:9px}.wo-address{font-size:.84rem;line-height:1.55;color:#6b7280;font-weight:700;margin-bottom:14px}.wo-area-strip{margin:14px -18px -18px;background:linear-gradient(135deg,#ef4444,#dc2626);color:white;font-weight:900;padding:13px 18px;border-radius:0 0 24px 24px;font-size:.82rem}.wo-actions{display:flex;gap:9px;overflow-x:auto;-webkit-overflow-scrolling:touch}.wo-pill{flex:0 0 auto;border:1px solid #d9eefc;background:#fff;border-radius:999px;padding:9px 13px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#09213f;font-size:.78rem;font-weight:900;box-shadow:0 8px 20px rgba(8,47,99,.05)}.wo-pill.red{color:#dc2626}
+    .wo-flow-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.wo-flow-title{font-size:1.05rem;font-weight:900;color:#071f3c}.wo-ring{width:88px;height:88px;border-radius:50%;background:conic-gradient(#0ea5e9 calc(var(--p)*1%), #e5e7eb 0);display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto}.wo-ring:after{content:'';width:58px;height:58px;border-radius:50%;background:white;position:absolute}.wo-ring b{position:relative;z-index:1;font-size:.95rem;font-weight:900}
+    .wo-steps{display:grid;gap:0}.wo-step{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;min-height:70px;position:relative}.wo-step:not(:last-child):before{content:'';position:absolute;left:18px;top:43px;bottom:-26px;width:4px;border-radius:999px;background:#e5e7eb}.wo-dot{width:24px;height:24px;border-radius:50%;background:#d9dde3;position:relative;z-index:1;border:4px solid #fff;box-shadow:0 0 0 1px #e5e7eb;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.65rem;font-weight:900}.wo-step.done .wo-dot{background:#16a34a}.wo-step.active .wo-dot{background:#ef2929}.wo-step.done .wo-dot:after{content:'✓'}.wo-step-label{font-size:1rem;font-weight:900;color:#111827}.wo-step small{display:block;font-size:.69rem;color:#8aa4b9;font-weight:800;margin-top:3px}.wo-step-action{display:flex;align-items:center;justify-content:flex-end}.wo-change{border:0;border-radius:16px;background:#ef2929;color:#fff;padding:11px 16px;font-size:.74rem;font-weight:900;font-family:inherit;box-shadow:0 10px 24px rgba(239,41,41,.2)}.wo-change.orange{background:#ea580c}.wo-change.green{background:#059669}.wo-change.gray{background:#eef9ff;color:#0f5aa6;box-shadow:none;border:1px solid #d9eefc}.wo-step-badge{font-size:.72rem;font-weight:900;color:#16a34a;background:#ecfdf5;border:1px solid #bbf7d0;padding:8px 10px;border-radius:999px}.wo-step-wait{font-size:.72rem;font-weight:900;color:#94a3b8;background:#f8fafc;border:1px solid #e5e7eb;padding:8px 10px;border-radius:999px}
+    .wo-form-card h2,.wo-work-card h2{font-size:1.02rem;font-weight:900;margin-bottom:5px;color:#071f3c}.wo-form-card p,.wo-work-card p{font-size:.73rem;color:#6f90ab;line-height:1.5;font-weight:700;margin-bottom:12px}.wo-section-label{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:#7892a8;margin:16px 0 10px}.wo-field{display:grid;gap:6px;margin-bottom:10px}.wo-field label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:#7892a8}.wo-field input,.wo-field select,.wo-field textarea{width:100%;border:1.5px solid #d9eefc;background:#f8fcff;border-radius:16px;padding:13px 13px;font-family:inherit;font-size:16px;font-weight:800;color:#09213f}.wo-field textarea{min-height:96px;resize:vertical}.wo-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wo-optional{border:1px dashed #bae6fd;background:#f8fcff;border-radius:20px;padding:12px;margin-top:8px}.wo-optional summary{cursor:pointer;font-weight:900;color:#0f5aa6;font-size:.82rem}.wo-submit{width:100%;border:0;border-radius:18px;background:linear-gradient(135deg,#0f5aa6,#0ea5e9);color:white;font-family:inherit;font-size:.9rem;font-weight:900;padding:15px;margin-top:10px;box-shadow:0 16px 34px rgba(14,165,233,.22)}.wo-finish{width:100%;border:0;border-radius:18px;background:linear-gradient(135deg,#059669,#10b981);color:white;font-family:inherit;font-size:.9rem;font-weight:900;padding:15px;margin-top:10px;box-shadow:0 16px 34px rgba(16,185,129,.22)}
+    .wo-escalate{background:#fff1f2;border:1px solid #fecdd3;border-radius:22px;padding:14px;margin:14px 0}.wo-escalate h3{font-size:.92rem;font-weight:900;color:#be123c;margin-bottom:4px}.wo-escalate p{font-size:.72rem;color:#9f1239;line-height:1.5;font-weight:700}.wo-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.wo-log-row{background:#f8fcff;border:1px solid #e3f3ff;border-radius:16px;padding:11px;margin-bottom:9px}.wo-log-row b{font-size:.78rem}.wo-log-row p{font-size:.72rem;color:#6f90ab;line-height:1.45;margin-top:3px}.wo-log-row small{font-size:.64rem;color:#8aa4b9;font-weight:800}.wo-mini-list{display:grid;gap:8px}.wo-mini-item{background:#f8fcff;border:1px solid #e3f3ff;border-radius:16px;padding:11px;font-size:.75rem;color:#6f90ab}.wo-mini-item b{display:block;color:#09213f;font-size:.82rem;margin-bottom:3px}.wo-evidence-badge{display:inline-flex;align-items:center;border-radius:999px;padding:6px 9px;font-size:.64rem;font-weight:900;background:#fff7ed;color:#c2410c;margin-top:8px}.wo-evidence-badge.ok{background:#ecfdf5;color:#047857}.wo-material-note{background:#f0f9ff;border:1px solid #bae6fd;color:#0f5aa6;border-radius:16px;padding:10px;font-size:.72rem;font-weight:800;line-height:1.45;margin:6px 0 12px}.wo-step-link{text-decoration:none;display:inline-flex}.wo-point-note{background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;border-radius:16px;padding:10px;font-size:.72rem;font-weight:800;line-height:1.45;margin:6px 0 12px}.wo-empty-inline{background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;border-radius:16px;padding:11px;font-size:.74rem;font-weight:800;line-height:1.45;margin-bottom:10px}.wo-gps-note{background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:10px;font-size:.72rem;color:#64748b;font-weight:800;line-height:1.45;margin-top:8px}.wo-help-card{background:linear-gradient(135deg,#fff7ed,#fff);border:1px solid #fed7aa;border-radius:26px;padding:16px;box-shadow:0 18px 36px rgba(194,65,12,.08);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:16px}.wo-help-card h3{font-size:.98rem;font-weight:950;color:#9a3412;margin-bottom:4px}.wo-help-card p{font-size:.72rem;font-weight:800;color:#c2410c;line-height:1.45}.wo-help-card button{border:0;border-radius:18px;background:#ef2929;color:white;font-family:inherit;font-weight:950;font-size:.78rem;padding:12px 14px;box-shadow:0 14px 28px rgba(239,41,41,.18)}.wo-modal{position:fixed;inset:0;background:rgba(7,31,60,.42);backdrop-filter:blur(8px);z-index:700;display:none;align-items:flex-end;justify-content:center;padding:18px 12px 0}.wo-modal.show{display:flex;animation:woFade .16s ease-out}.wo-sheet{width:100%;max-width:560px;max-height:88dvh;background:#fff;border:1px solid #d9eefc;border-radius:30px 30px 0 0;box-shadow:0 -20px 70px rgba(8,47,99,.24);overflow:hidden;animation:woSheet .18s ease-out}.wo-sheet-head{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e3f3ff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.wo-sheet-head h2{font-size:1rem;font-weight:950;color:#071f3c;margin:0}.wo-sheet-head p{font-size:.68rem;color:#7892a8;font-weight:800;margin:3px 0 0;line-height:1.35}.wo-sheet-close{width:40px;height:40px;border-radius:15px;border:1px solid #d9eefc;background:#f8fcff;color:#071f3c;font-size:1.15rem;font-weight:950;font-family:inherit}.wo-sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:calc(88dvh - 70px);padding:16px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}.wo-sheet-body .wo-form-card,.wo-sheet-body .wo-escalate{box-shadow:none;border:0;border-radius:0;padding:0;margin:0;background:transparent}.wo-escalate-box{background:#fff1f2;border:1px solid #fecdd3;border-radius:22px;padding:14px;margin:0}.wo-escalate-box h3{font-size:.92rem;font-weight:900;color:#be123c;margin-bottom:4px}.wo-escalate-box p{font-size:.72rem;color:#9f1239;line-height:1.5;font-weight:700;margin-bottom:10px}@keyframes woFade{from{opacity:0}to{opacity:1}}@keyframes woSheet{from{transform:translateY(28px);opacity:.85}to{transform:translateY(0);opacity:1}}@media(min-width:700px){.wo-modal{align-items:center;padding:18px}.wo-sheet{border-radius:32px;max-height:86dvh}.wo-sheet-body{max-height:calc(86dvh - 70px)}}@media(max-width:420px){.wo-two,.wo-photos{grid-template-columns:1fr}.wo-customer,.wo-flow-card,.wo-form-card{border-radius:24px}.wo-step{grid-template-columns:34px 1fr auto}.wo-change{padding:10px 12px}.wo-step-label{font-size:.94rem}.wo-help-card{grid-template-columns:1fr}.wo-help-card button{width:100%}}
+  </style>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="wo-head">
+    <a class="wo-back" href="/teknisi/orders">‹</a>
+    <div>
+      <div class="wo-title"><%= order.kode_order %></div>
+      <div class="wo-sub"><%= orderStatusLabel(order.order_status || order.status) %> • <%= order.kode_prospect || '-' %></div>
+    </div>
+  </header>
+
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+
+  <% const statusNow = order.order_status || order.status || 'OPEN'; %>
+  <% const statusRank = {OPEN:0,DIKIRIM:0,DITERIMA:0,JALAN:1,ON_SITE:2,PROSES:3,MENUNGGU_AKTIVASI:3,SELESAI:4,ESKALASI:0,BATAL:0}; %>
+  <% const rankNow = statusRank[statusNow] || 0; %>
+  <% const progress = statusNow === 'SELESAI' ? 100 : (rankNow === 3 ? 75 : rankNow === 2 ? 50 : rankNow === 1 ? 25 : 0); %>
+  <% const steps = [
+    {key:'JALAN', rank:1, label:'Berangkat', hint:'Teknisi mulai menuju lokasi', btn:'Berangkat'},
+    {key:'ON_SITE', rank:2, label:'Tiba', hint:'Teknisi sudah sampai lokasi pelanggan', btn:'Tiba'},
+    {key:'PROSES', rank:3, label:'Pengerjaan', hint:'Isi FAT/ODP, port, material, dan catatan', btn:'Change'},
+    {key:'SELESAI', rank:4, label:'Selesai', hint:'Pekerjaan selesai dan siap dicek admin', btn:'Selesai'}
+  ]; %>
+  <% const nextAllowed = (s) => (s.rank === 1 && rankNow < 1) || (s.rank === 2 && rankNow >= 1 && rankNow < 2) || (s.rank === 3 && rankNow >= 2 && rankNow < 3) || (s.rank === 4 && rankNow >= 3 && rankNow < 4); %>
+  <% const hasEvidence = !!(signed.foto_ont || signed.foto_redaman || signed.foto_speedtest || signed.foto_instalasi); %>
+
+  <section class="wo-customer">
+    <h2><%= order.nama %></h2>
+    <div class="wo-address"><%= order.alamat || '-' %><br><%= order.latitude && order.longitude ? `${order.latitude}, ${order.longitude}` : '' %></div>
+    <div class="wo-actions">
+      <% if(order.maps_url || (order.latitude && order.longitude)){ %><a class="wo-pill red native-map-link" href="<%= order.maps_url || `https://www.google.com/maps?q=${order.latitude},${order.longitude}` %>" data-map-link data-url="<%= order.maps_url || `https://www.google.com/maps?q=${order.latitude},${order.longitude}` %>" data-lat="<%= order.latitude || '' %>" data-lng="<%= order.longitude || '' %>" data-label="<%= order.nama %>">🗺️ Maps HP</a><% } %>
+      <% if(order.no_hp){ %><a class="wo-pill red" href="tel:<%= String(order.no_hp).replace(/[^0-9+]/g,'') %>">☎ Telepon</a><% } %>
+      <% if(order.no_hp){ %><a class="wo-pill" href="https://wa.me/<%= String(order.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>" target="_blank">💬 WA</a><% } %>
+      <a class="wo-pill" href="/teknisi/maps">🏠 Homepass</a>
+    </div>
+    <div class="wo-gps-note">Tombol Maps HP akan mencoba membuka aplikasi Maps di HP. Kalau tidak terbuka, browser akan membuka Google Maps.</div>
+    <div class="wo-area-strip">Area: <%= order.area || 'Belum diisi' %> • Paket <%= order.paket_layanan || '200 Mbps' %></div>
+  </section>
+
+
+  <section class="wo-flow-card">
+    <div class="wo-flow-top">
+      <div>
+        <div class="wo-flow-title">Alur Pekerjaan</div>
+        <div class="wo-sub">Update berurutan supaya admin mudah memantau.</div>
+      </div>
+      <div class="wo-ring" style="--p:<%= progress %>"><b><%= progress %>%</b></div>
+    </div>
+    <div class="wo-steps">
+      <% steps.forEach((s) => { const done = rankNow >= s.rank; const active = statusNow === s.key || (s.key === 'PROSES' && statusNow === 'MENUNGGU_AKTIVASI'); const canChange = nextAllowed(s); %>
+        <div class="wo-step <%= done ? 'done' : '' %> <%= active ? 'active' : '' %>">
+          <div class="wo-dot"></div>
+          <div><div class="wo-step-label"><%= s.label %></div><small><%= s.hint %></small></div>
+          <div class="wo-step-action">
+            <% if(s.key === 'PROSES'){ %>
+              <% if(rankNow >= 2){ %>
+                <button class="wo-change wo-step-link" type="button" onclick="openWoSheet('pengerjaanSheet')">Change</button>
+              <% } else { %>
+                <span class="wo-step-wait">-</span>
+              <% } %>
+            <% } else if(done){ %>
+              <span class="wo-step-badge">✓</span>
+            <% } else if(canChange){ %>
+              <form method="POST" action="/teknisi/orders/<%= order.order_id || order.id %>/status">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="status" value="<%= s.key %>">
+                <input type="hidden" name="catatan" value="Update teknisi: <%= s.label %>">
+                <button class="wo-change <%= s.key==='ON_SITE'?'orange':(s.key==='SELESAI'?'green':'') %>" type="submit"><%= s.btn %></button>
+              </form>
+            <% } else { %>
+              <span class="wo-step-wait">-</span>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <div class="wo-modal" id="pengerjaanSheet" onclick="if(event.target===this) closeWoSheet('pengerjaanSheet')" aria-hidden="true">
+    <section class="wo-sheet" role="dialog" aria-modal="true" aria-labelledby="pengerjaanTitle">
+      <div class="wo-sheet-head">
+        <div>
+          <h2 id="pengerjaanTitle">Pengerjaan</h2>
+          <p>Isi FAT/ODP, port, SN ONT, dropcore, redaman, dan catatan.</p>
+        </div>
+        <button class="wo-sheet-close" type="button" onclick="closeWoSheet('pengerjaanSheet')">×</button>
+      </div>
+      <div class="wo-sheet-body">
+        <div class="wo-form-card">
+          <p>Isi bagian ini saat status sudah <b>Tiba</b> atau <b>Pengerjaan</b>. Foto evidence opsional.</p>
+    <form action="/teknisi/orders/<%= order.order_id || order.id %>/teknis?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+      <div class="wo-section-label">FAT / ODP</div>
+      <div class="wo-point-note">Sistem hanya menampilkan FAT/ODP dalam radius maksimal <%= fatOdpMaxDistance || 200 %> meter dari lokasi pelanggan. Kalau tidak muncul, isi manual.</div>
+      <div class="wo-field"><label>Pilih FAT/ODP dari data</label><select name="network_point_id"><option value="">Manual / belum pilih</option><% networkPoints.forEach(np=>{ %><option value="<%= np.id %>" <%= String(order.network_point_id||'')===String(np.id)?'selected':'' %>><%= np.nama %> — <%= np.area || '-' %> — <%= np.distance_m ? formatMeters(np.distance_m) : '-' %> — port tersedia <%= np.ports_available ?? '-' %></option><% }) %></select></div>
+      <% if(!networkPoints.length){ %><div class="wo-empty-inline">Tidak ada FAT/ODP dalam radius <%= fatOdpMaxDistance || 200 %> meter. Gunakan input manual di bawah.</div><% } %>
+      <div class="wo-field"><label>Nama FAT/ODP manual</label><input name="fat_odp_name" value="<%= order.fat_odp_name || '' %>" placeholder="Contoh: ODP A-01 / FAT B-03"></div>
+      <div class="wo-two"><div class="wo-field"><label>Port FAT/ODP</label><input name="port" value="<%= order.port || '' %>" placeholder="1 / P01"></div><div class="wo-field"><label>Jarak FAT/ODP</label><input name="jarak_meter" value="<%= order.jarak_meter || '' %>" inputmode="decimal" placeholder="meter"></div></div>
+
+      <div class="wo-section-label">Material dari Warehouse</div>
+      <div class="wo-material-note">Material yang dipilih akan dikaitkan ke WO ini. Untuk dropcore, jumlah yang dipakai akan mengurangi sisa material teknisi dari bon warehouse.</div>
+      <% const materialLabel = (m) => `${m.kode_barang || ''} — ${m.nama_barang || ''} (${m.jumlah} ${m.satuan || ''})${m.referensi ? ' • ' + m.referensi : ''}`; %>
+      <% const materialSn = (m) => (m.referensi || m.no_surat_jalan || m.catatan || m.kode_barang || '').replace(/\n/g,' ').slice(0,80); %>
+      <div class="wo-field"><label>SN ONT dari Material Saya</label><select name="ont_choice"><option value="">Manual / belum pilih</option><% ontMaterials.forEach(m=>{ const sn = materialSn(m); %><option value="<%= m.movement_id %>:::<%= sn %>" <%= order.sn_ont && sn && String(order.sn_ont).includes(sn) ? 'selected' : '' %>><%= materialLabel(m) %></option><% }) %></select></div>
+      <div class="wo-field"><label>SN ONT manual</label><input name="sn_ont" value="<%= order.sn_ont || '' %>" placeholder="Ketik jika SN belum muncul"></div>
+      <div class="wo-field"><label>Dropcore dari Material Saya</label><select name="dropcore_choice"><option value="">Tidak dikaitkan</option><% dropcoreMaterials.forEach(m=>{ %><option value="<%= m.movement_id %>:::<%= materialLabel(m) %>"><%= materialLabel(m) %></option><% }) %></select></div>
+      <div class="wo-two"><div class="wo-field"><label>Panjang dropcore dipakai</label><input name="panjang_kabel_meter" value="<%= order.panjang_kabel_meter || '' %>" inputmode="decimal" placeholder="meter"></div><div class="wo-field"><label>Redaman</label><input name="redaman" value="<%= order.redaman || '' %>" placeholder="Opsional, contoh -20 dBm"></div></div>
+      <div class="wo-field"><label>Connector / aksesoris</label><select name="connector_choice"><option value="">Tidak dikaitkan</option><% connectorMaterials.forEach(m=>{ %><option value="<%= m.movement_id %>:::<%= materialLabel(m) %>"><%= materialLabel(m) %></option><% }) %></select></div>
+
+      <details class="wo-optional">
+        <summary>Evidence foto opsional</summary>
+        <p style="margin-top:8px">Boleh dikosongkan. Order tetap bisa selesai tanpa foto.</p>
+        <div class="wo-field"><label>Foto ONT</label><input type="file" name="foto_ont" accept="image/*"></div>
+        <div class="wo-field"><label>Foto Redaman</label><input type="file" name="foto_redaman" accept="image/*"></div>
+        <div class="wo-field"><label>Foto Speedtest</label><input type="file" name="foto_speedtest" accept="image/*"></div>
+        <div class="wo-field"><label>Foto Instalasi</label><input type="file" name="foto_instalasi" accept="image/*"></div>
+      </details>
+      <div class="wo-field"><label>Catatan</label><textarea name="catatan_teknisi" placeholder="Catatan tindakan/kendala singkat"><%= order.catatan_teknisi || '' %></textarea></div>
+      <button class="wo-submit" type="submit">Simpan Pengerjaan</button>
+    </form>
+    <form method="POST" action="/teknisi/orders/<%= order.order_id || order.id %>/status">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="status" value="SELESAI">
+      <input type="hidden" name="catatan" value="Pekerjaan selesai dari Teknisi App">
+      <button class="wo-finish" type="submit">Selesai</button>
+    </form>
+          <span class="wo-evidence-badge <%= hasEvidence ? 'ok' : '' %>"><%= hasEvidence ? 'Evidence tersedia' : 'Foto evidence belum ada / opsional' %></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="wo-help-card">
+    <div>
+      <h3>Ada kendala di lokasi?</h3>
+      <p>Gunakan Back HelpDesk jika teknisi butuh bantuan admin, material tambahan, atau data lokasi tidak sesuai.</p>
+    </div>
+    <button type="button" onclick="openWoSheet('eskalasiSheet')">Back HelpDesk</button>
+  </section>
+
+  <div class="wo-modal" id="eskalasiSheet" onclick="if(event.target===this) closeWoSheet('eskalasiSheet')" aria-hidden="true">
+    <section class="wo-sheet" role="dialog" aria-modal="true" aria-labelledby="eskalasiTitle">
+      <div class="wo-sheet-head">
+        <div>
+          <h2 id="eskalasiTitle">Back HelpDesk</h2>
+          <p>Kirim kendala ke admin/helpdesk.</p>
+        </div>
+        <button class="wo-sheet-close" type="button" onclick="closeWoSheet('eskalasiSheet')">×</button>
+      </div>
+      <div class="wo-sheet-body">
+        <div class="wo-escalate-box">
+          <h3>Back HelpDesk / Eskalasi</h3>
+          <p>Gunakan kalau teknisi tidak bisa menyelesaikan pekerjaan karena butuh bantuan admin/helpdesk.</p>
+          <form method="POST" action="/teknisi/orders/<%= order.order_id || order.id %>/status" class="field-inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="status" value="ESKALASI">
+            <textarea name="catatan" placeholder="Tulis alasan: FAT penuh, pelanggan tidak di rumah, butuh material tambahan, lokasi tidak sesuai..."></textarea>
+            <button class="field-action-btn danger" type="submit">Kirim ke HelpDesk</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+
+
+
+<script>
+function openWoSheet(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.classList.add('show');
+  el.setAttribute('aria-hidden','false');
+  if(typeof lockPageScroll==='function') lockPageScroll(); else document.body.style.overflow='hidden';
+}
+function closeWoSheet(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('show');
+  el.setAttribute('aria-hidden','true');
+  if(!document.querySelector('.wo-modal.show')){ if(typeof unlockPageScroll==='function') unlockPageScroll(); else document.body.style.overflow=''; }
+}
+window.addEventListener('keydown', function(e){
+  if(e.key==='Escape') document.querySelectorAll('.wo-modal.show').forEach(function(el){ closeWoSheet(el.id); });
+});
+</script>
+
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a class="on" href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

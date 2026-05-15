@@ -1,0 +1,90 @@
+<%# _sidebar.ejs v9.5.23 - Starlite Smart Sidebar %>
+<%
+const role = typeof adminRole !== 'undefined' ? adminRole : 'viewer';
+const roleKey = String(role || 'viewer').toLowerCase();
+const canManage = ['superadmin','administrator'].includes(roleKey);
+const canOps = ['superadmin','administrator','helpdesk'].includes(roleKey);
+const canSales = ['superadmin','administrator','helpdesk','sales'].includes(roleKey);
+const canProject = ['superadmin','administrator','helpdesk','teknisi'].includes(roleKey);
+const canNetwork = ['superadmin','administrator','helpdesk','teknisi'].includes(roleKey);
+const canWarehouse = ['superadmin','administrator','warehouse','helpdesk'].includes(roleKey);
+const canReports = ['superadmin','administrator','helpdesk'].includes(roleKey);
+const isTeknisi = roleKey === 'teknisi';
+const isSales = roleKey === 'sales';
+const displayName = typeof adminNama !== 'undefined' && adminNama ? adminNama : 'Admin';
+const initials = String(displayName || 'A').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase() || 'A';
+const homeHref = isTeknisi ? '/admin/pemasangan' : (isSales ? '/admin/calon-pelanggan' : '/admin');
+const roleLabel = roleKey === 'superadmin' ? 'KULTIVATOR / Superadmin' : roleKey === 'administrator' ? 'Administrator' : roleKey === 'helpdesk' ? 'Helpdesk N.O.C' : roleKey === 'warehouse' ? 'Warehouse' : roleKey === 'teknisi' ? 'Teknisi Lapangan' : roleKey === 'sales' ? 'Sales' : 'Viewer';
+function show(ok){ return ok ? '' : 'display:none;'; }
+function active(key){ return page === key ? 'on' : ''; }
+function maybeNotifBadge(){ return (typeof adminNotifUnread !== 'undefined' && adminNotifUnread > 0) ? String(adminNotifUnread > 99 ? '99+' : adminNotifUnread) : ''; }
+%>
+<aside class="sidebar smart-sidebar" id="sb" aria-label="Starlite Smart Sidebar">
+  <div class="s-glow"></div>
+  <div class="s-top">
+    <a href="<%= homeHref %>" class="s-logo" title="Starlite Hub"><img src="/static/brand/starlite-mark.png" alt="Starlite"></a>
+    <div class="s-brand">
+      <div class="s-brand-title">Starlite Hub</div>
+      <div class="s-brand-sub">Smart Operation</div>
+    </div>
+    <button type="button" class="s-toggle" onclick="toggleDesktopSidebar()" title="Ubah sidebar" aria-label="Ubah ukuran sidebar">⇔</button>
+    <button type="button" class="s-close-mobile" onclick="closeSb()" title="Tutup menu" aria-label="Tutup menu">×</button>
+  </div>
+
+  <div class="s-user">
+    <div class="s-avatar"><%- initials %></div>
+    <div class="s-user-copy">
+      <div class="s-user-name"><%= displayName %></div>
+      <div class="s-user-role"><span></span><%= roleLabel %></div>
+    </div>
+  </div>
+
+  <nav class="s-nav" aria-label="Menu utama">
+    <div class="s-section" style="<%= show(!isTeknisi && !isSales) %>">
+      <div class="s-group">Control</div>
+      <a class="s-btn <%= active('dashboard') %>" href="/admin" title="Dashboard" style="<%= show(!isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">⌂</span><span class="s-text">Dashboard</span></a>
+      <a class="s-btn <%= active('notifikasi') %>" href="/admin/notifikasi" title="Notifikasi"><span class="s-ico" aria-hidden="true">◔</span><span class="s-text">Notifikasi</span><% const nb = maybeNotifBadge(); if(nb){ %><span class="s-menu-badge"><%= nb %></span><% } %></a>
+    </div>
+
+    <div class="s-section" style="<%= show(canSales || canProject || canOps) %>">
+      <div class="s-group">Operasional</div>
+      <a class="s-btn <%= active('calon') %>" href="/admin/calon-pelanggan" title="<%= isSales ? 'Prospect Saya' : 'Calon Pelanggan' %>" style="<%= show(canSales && !isTeknisi) %>"><span class="s-ico" aria-hidden="true">◉</span><span class="s-text"><%= isSales ? 'Prospect Saya' : 'Calon Pelanggan' %></span></a>
+      <a class="s-btn <%= active('pemasangan') %>" href="/admin/pemasangan" title="<%= isTeknisi ? 'Order Saya' : 'Order Pemasangan' %>" style="<%= show(canProject) %>"><span class="s-ico" aria-hidden="true">▣</span><span class="s-text"><%= isTeknisi ? 'Order Saya' : 'Order Pemasangan' %></span></a>
+      <a class="s-btn <%= active('pelanggan') %>" href="/admin/pelanggan" title="Pelanggan Aktif" style="<%= show(canOps && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">◍</span><span class="s-text">Pelanggan Aktif</span></a>
+      <a class="s-btn <%= active('helpdesk') %>" href="/admin/helpdesk" title="Helpdesk N.O.C" style="<%= show(canOps && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">◎</span><span class="s-text">Helpdesk N.O.C</span></a>
+      <a class="s-btn <%= active('teknisi') %>" href="/admin/teknisi" title="Field Monitoring" style="<%= show(canOps && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">◇</span><span class="s-text">Field Monitoring</span></a>
+    </div>
+
+    <div class="s-section" style="<%= show(canNetwork && !isSales) %>">
+      <div class="s-group">Jaringan</div>
+      <a class="s-btn <%= active('network') %>" href="/admin/network-map" title="Network Map" style="<%= show(canNetwork && !isSales) %>"><span class="s-ico" aria-hidden="true">⌖</span><span class="s-text">Network Map</span></a>
+    </div>
+
+    <div class="s-section" style="<%= show(canWarehouse && !isTeknisi && !isSales) %>">
+      <div class="s-group">Gudang</div>
+      <a class="s-btn <%= active('warehouse') %>" href="/admin/warehouse" title="Warehouse Center" style="<%= show(canWarehouse && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">▤</span><span class="s-text">Warehouse Center</span></a>
+    </div>
+
+    <div class="s-section" style="<%= show(canReports && !isTeknisi && !isSales) %>">
+      <div class="s-group">Bisnis</div>
+      <a class="s-btn <%= active('laporan') %>" href="/admin/laporan" title="Report Center" style="<%= show(canReports && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">◫</span><span class="s-text">Report Center</span></a>
+    </div>
+
+    <div class="s-section" style="<%= show(canOps && !isTeknisi && !isSales) %>">
+      <div class="s-group">Sistem</div>
+      <a class="s-btn <%= active('templates') %>" href="/admin/templates" title="Template Balasan" style="<%= show(canOps && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">✎</span><span class="s-text">Template Balasan</span></a>
+      <a class="s-btn <%= active('notif') %>" href="/admin/notifikasi-template" title="Template Notifikasi" style="<%= show(canManage && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">✦</span><span class="s-text">Template Notifikasi</span></a>
+      <a class="s-btn <%= active('activity') %>" href="/admin/activity" title="Activity Log" style="<%= show(canManage && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">⌁</span><span class="s-text">Activity Log</span></a>
+      <a class="s-btn <%= active('users') %>" href="/admin/users" title="User & Role" style="<%= show(canManage && !isTeknisi && !isSales) %>"><span class="s-ico" aria-hidden="true">✧</span><span class="s-text">User & Role</span></a>
+    </div>
+  </nav>
+
+  <div class="s-bot">
+    <a class="s-btn <%= active('profil') %>" href="/admin/profil" title="Profil & Password"><span class="s-ico" aria-hidden="true">◌</span><span class="s-text">Profil & Password</span></a>
+    <a class="s-btn" href="/" target="_blank" title="Halaman Publik"><span class="s-ico" aria-hidden="true">↗</span><span class="s-text">Halaman Publik</span></a>
+    <form action="/admin/logout" method="POST" style="display:contents;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="s-btn s-logout" title="Logout"><span class="s-ico" aria-hidden="true">⎋</span><span class="s-text">Logout</span></button>
+    </form>
+  </div>
+</aside>

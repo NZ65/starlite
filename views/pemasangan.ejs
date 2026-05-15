@@ -1,0 +1,109 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pemasangan • Starlite</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><%- include('_style') %></head><body class="pemasangan-page clean-panel-page">
+<%- include('_sidebar', { page:'pemasangan', csrfToken, adminNama, adminRole, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div><div class="top-title"><%= adminRole==='teknisi' ? 'Order Saya' : 'Order Pemasangan' %></div><div class="top-sub"><%= adminRole==='teknisi' ? 'Order aktif dipisah supaya pekerjaan lapangan tidak bingung.' : 'Work order dibuat kotak-kotak: baru, proses, kendala, siap aktivasi, selesai.' %></div></div>
+    <% if(adminRole!=='teknisi'){ %><div class="top-right"><a class="btn-primary" href="/admin/calon-pelanggan">+ Calon Pelanggan</a></div><% } %>
+  </div>
+
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <% const statMap = Object.fromEntries((stats||[]).map(x=>[x.status, x.total]));
+       const activeTotal = ['OPEN','DIKIRIM','DITERIMA','JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI','ESKALASI'].reduce((n,k)=>n+(statMap[k]||0),0);
+       const newTotal = (statMap.OPEN||0)+(statMap.DIKIRIM||0);
+       const workTotal = (statMap.DITERIMA||0)+(statMap.JALAN||0)+(statMap.ON_SITE||0)+(statMap.PROSES||0);
+       const currentView = view || 'aktif';
+       const statusHref = function(v){ const q=[]; if(v) q.push('view='+v); if(assigned && adminRole!=='teknisi') q.push('teknisi='+encodeURIComponent(assigned)); return '/admin/pemasangan' + (q.length?'?'+q.join('&'):''); };
+    %>
+
+    <section class="op-hero op-order-hero">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">🧰 Order Control</div>
+          <h1 class="op-title">Pemasangan dibuat seperti panel status.</h1>
+          <p class="op-sub">Pilih kategori order dulu, baru lihat detailnya. Tampilan depan sengaja dibuat lega agar admin cepat tahu pekerjaan baru, proses teknisi, kendala, dan siap aktivasi.</p>
+        </div>
+        <div class="op-hero-actions">
+          <a class="btn-ghost" href="/admin/calon-pelanggan">Lihat Prospect</a>
+          <% if(adminRole!=='teknisi'){ %><a class="btn-ghost" href="/admin/laporan/pemasangan/export-excel">Export Excel</a><% } %>
+        </div>
+      </div>
+    </section>
+
+    <div class="op-stat-grid op-stat-grid-pro">
+      <a class="op-stat" style="--acc:#0f5aa6" href="<%= statusHref('aktif') %>"><span>Order Aktif</span><b><%= activeTotal %></b><small>belum selesai</small></a>
+      <a class="op-stat" style="--acc:#6366f1" href="<%= statusHref('baru') %>"><span>Baru / Dikirim</span><b><%= newTotal %></b><small>menunggu teknisi</small></a>
+      <a class="op-stat" style="--acc:#0ea5e9" href="<%= statusHref('dikerjakan') %>"><span>Dikerjakan</span><b><%= workTotal %></b><small>jalan, onsite, proses</small></a>
+      <a class="op-stat" style="--acc:#f97316" href="<%= statusHref('kendala') %>"><span>Kendala</span><b><%= statMap.ESKALASI || 0 %></b><small>perlu bantuan admin</small></a>
+      <a class="op-stat" style="--acc:#f59e0b" href="<%= statusHref('siap') %>"><span>Siap Aktivasi</span><b><%= statMap.MENUNGGU_AKTIVASI || 0 %></b><small>cek hasil teknisi</small></a>
+      <a class="op-stat" style="--acc:#10b981" href="<%= statusHref('selesai') %>"><span>Selesai</span><b><%= statMap.SELESAI || 0 %></b><small>pekerjaan selesai</small></a>
+    </div>
+
+    <section class="op-card op-order-panel">
+      <div class="op-card-head">
+        <div><div class="op-card-title"><%= adminRole==='teknisi' ? 'Order Saya' : 'Detail Order Terpilih' %></div><div class="op-card-sub">Daftar di bawah mengikuti kategori atau filter yang dipilih di atas.</div></div>
+        <form class="op-search" method="GET">
+          <select name="view">
+            <option value="aktif" <%= currentView==='aktif'?'selected':'' %>>Order aktif</option>
+            <option value="baru" <%= currentView==='baru'?'selected':'' %>>Baru / dikirim</option>
+            <option value="dikerjakan" <%= currentView==='dikerjakan'?'selected':'' %>>Dikerjakan</option>
+            <option value="kendala" <%= currentView==='kendala'?'selected':'' %>>Kendala</option>
+            <option value="siap" <%= currentView==='siap'?'selected':'' %>>Siap aktivasi</option>
+            <option value="selesai" <%= currentView==='selesai'?'selected':'' %>>Selesai</option>
+            <option value="semua" <%= currentView==='semua'?'selected':'' %>>Semua</option>
+          </select>
+          <select name="status"><option value="">Status otomatis</option><% ['OPEN','DIKIRIM','DITERIMA','JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI','SELESAI','ESKALASI','BATAL'].forEach(st=>{ %><option value="<%= st %>" <%= status===st?'selected':'' %>><%= orderStatusLabel(st) %></option><% }) %></select>
+          <% if(adminRole!=='teknisi'){ %><select name="teknisi"><option value="">Semua teknisi</option><% teknisi.forEach(t=>{ %><option value="<%= t.username %>" <%= assigned===t.username?'selected':'' %>><%= t.nama || t.username %></option><% }) %></select><% } %>
+          <button class="btn-ghost">Filter</button>
+        </form>
+      </div>
+
+      <div class="op-view-tabs">
+        <a class="<%= currentView==='aktif'&&!status?'on':'' %>" href="<%= statusHref('aktif') %>">Aktif <b><%= activeTotal %></b></a>
+        <a class="<%= currentView==='baru'&&!status?'on':'' %>" href="<%= statusHref('baru') %>">Baru <b><%= newTotal %></b></a>
+        <a class="<%= currentView==='dikerjakan'&&!status?'on':'' %>" href="<%= statusHref('dikerjakan') %>">Proses <b><%= workTotal %></b></a>
+        <a class="<%= currentView==='kendala'&&!status?'on':'' %>" href="<%= statusHref('kendala') %>">Kendala <b><%= statMap.ESKALASI || 0 %></b></a>
+        <a class="<%= currentView==='siap'&&!status?'on':'' %>" href="<%= statusHref('siap') %>">Siap Aktivasi <b><%= statMap.MENUNGGU_AKTIVASI || 0 %></b></a>
+        <a class="<%= currentView==='selesai'&&!status?'on':'' %>" href="<%= statusHref('selesai') %>">Selesai <b><%= statMap.SELESAI || 0 %></b></a>
+        <a class="<%= currentView==='semua'&&!status?'on':'' %>" href="<%= statusHref('semua') %>">Semua</a>
+      </div>
+
+      <div class="op-card-body">
+        <div class="op-order-grid">
+          <% orders.forEach(o=>{ const active = isActiveOrderStatus(o.status); %>
+            <article class="op-order-box <%= o.status==='ESKALASI'?'is-problem':(o.status==='SELESAI'?'is-done':(o.status==='MENUNGGU_AKTIVASI'?'is-ready':'')) %>">
+              <div class="op-order-top">
+                <span class="op-code"><%= o.kode_order %></span>
+                <span class="badge <%= o.status==='SELESAI'?'badge-selesai':(o.status==='ESKALASI'||o.status==='BATAL'?'badge-batal':(o.status==='DIKIRIM'||o.status==='PROSES'||o.status==='ON_SITE'||o.status==='JALAN'||o.status==='DITERIMA'?'badge-proses':'badge-pending')) %>"><%= orderStatusLabel(o.status) %></span>
+              </div>
+              <h3><%= o.nama %></h3>
+              <p class="op-order-sub"><%= o.kode_prospect %> • <%= o.no_hp || '-' %></p>
+              <div class="op-order-address"><%= o.alamat || '-' %></div>
+              <div class="op-order-meta">
+                <div><small>Teknisi</small><b><%= o.teknisi_nama || o.assigned_to || '-' %></b></div>
+                <div><small>Jadwal</small><b><%= o.jadwal_pemasangan ? formatTgl(o.jadwal_pemasangan) : '-' %></b></div>
+                <div><small>Paket</small><b><%= o.paket_layanan || '200 Mbps' %></b></div>
+                <div><small>Prospect</small><b><%= prospectStatusLabel(o.prospect_status) %></b></div>
+              </div>
+              <div class="op-order-actions">
+                <a class="btn-mini" href="/admin/pemasangan/<%= o.id %>"><%= active ? 'Kelola Order' : 'Lihat Detail' %></a>
+                <% if(o.maps_url){ %><a class="btn-ghost" target="_blank" href="<%= o.maps_url %>">Maps</a><% } %>
+                <% if(adminRole!=='teknisi'){ %>
+                  <form action="/admin/pemasangan/<%= o.id %>/delete" method="POST" onsubmit="return confirm('Hapus <%= o.kode_order %>? Data order dan timeline akan dihapus. Prospect tetap disimpan.')">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn-danger-soft" type="submit">Hapus</button>
+                  </form>
+                <% } %>
+              </div>
+            </article>
+          <% }) %>
+          <% if(!orders.length){ %><div class="op-empty op-empty-wide">Belum ada order pada kategori ini.</div><% } %>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body></html>

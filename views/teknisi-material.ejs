@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Material Saya • Teknisi App</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="field-page-head"><a href="/teknisi/home">‹</a><div><h1>Material Saya</h1><p>Riwayat barang keluar yang dikaitkan ke akunmu.</p></div></header>
+  <section class="field-list spaced">
+    <% movements.forEach(m => { %>
+      <article class="field-card-item">
+        <div class="field-card-main">
+          <div class="field-card-code"><%= m.kode_barang || '-' %></div>
+          <h3><%= m.nama_barang %></h3>
+          <p><%= m.jumlah %> <%= m.satuan || '' %> • <%= m.tipe || '-' %></p>
+          <p><%= m.kode_order || m.kode_prospect || m.prospect_nama || 'Tidak terkait WO' %></p>
+          <span class="field-badge"><%= formatTgl(m.created_at) %></span>
+        </div>
+      </article>
+    <% }) %>
+    <% if(!movements.length){ %><div class="field-empty">Belum ada riwayat material untuk akunmu.</div><% } %>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

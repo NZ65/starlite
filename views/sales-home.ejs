@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sales App • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f5aa6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body sales-app">
+<main class="field-shell">
+  <section class="field-hero sales-hero">
+    <div class="field-hero-top">
+      <div>
+        <div class="field-kicker">Sales App</div>
+        <h1>Halo, <%= adminNama || adminUser %> 👋</h1>
+        <p>Semangat cari pelanggan baru hari ini. Input cepat, follow up rapi, dan pantau status pemasangan pelangganmu.</p>
+      </div>
+      <form method="POST" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="field-icon-btn logout-btn" title="Logout" aria-label="Logout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5v3H3v4h7v3z"></path><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3z"></path></svg>
+        </button>
+      </form>
+    </div>
+    <div class="field-hero-bubble one"></div>
+    <div class="field-hero-bubble two"></div>
+  </section>
+
+  <section class="field-stats">
+    <a href="/sales/prospects" class="field-stat"><span><%= stats.total || 0 %></span><small>Total Prospect</small></a>
+    <a href="/sales/prospects" class="field-stat"><span><%= stats.bulan_ini || 0 %></span><small>Bulan Ini</small></a>
+    <a href="/sales/prospects?status=BARU" class="field-stat"><span><%= stats.follow_up || 0 %></span><small>Follow Up</small></a>
+    <a href="/sales/prospects?status=AKTIF" class="field-stat"><span><%= stats.aktif || 0 %></span><small>Aktif Saya</small></a>
+  </section>
+
+  <section class="field-menu-grid">
+    <a class="field-menu sales-tone" href="/sales/prospect/new"><b>＋</b><span>Tambah Calon</span></a>
+    <a class="field-menu" href="/sales/prospects"><b>👥</b><span>Calon Saya</span></a>
+    <a class="field-menu" href="/sales/prospects?status=BARU"><b>🔔</b><span>Follow Up</span></a>
+    <a class="field-menu" href="/sales/prospects?status=DIKIRIM_TEKNISI"><b>🧰</b><span>Status Pasang</span></a>
+    <a class="field-menu" href="/sales/prospects?status=AKTIF"><b>✅</b><span>Aktif Saya</span></a>
+    <a class="field-menu" href="/sales/profil"><b>👤</b><span>Profil</span></a>
+  </section>
+
+  <section class="field-panel">
+    <div class="field-panel-head">
+      <div>
+        <h2>Perlu Follow Up</h2>
+        <p>Prospect yang perlu kamu cek lagi.</p>
+      </div>
+      <a href="/sales/prospects">Lihat semua</a>
+    </div>
+    <div class="field-list">
+      <% if(!followUp.length){ %>
+        <div class="field-empty">Belum ada follow up. Gas tambah calon pelanggan baru 🚀</div>
+      <% } %>
+      <% followUp.forEach(p => { %>
+        <article class="field-card-item">
+          <div class="field-card-main">
+            <div class="field-card-code"><%= p.kode_prospect %></div>
+            <h3><%= p.nama %></h3>
+            <p><%= p.no_hp || '-' %> • <%= p.area || 'Area belum diisi' %></p>
+            <span class="field-badge"><%= prospectStatusLabel(p.status) %></span>
+          </div>
+          <div class="field-card-actions">
+            <% if(p.no_hp){ %><a href="https://wa.me/<%= String(p.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>" target="_blank">WA</a><% } %>
+            <a href="/sales/prospects/<%= p.id %>">Detail</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="field-panel compact">
+    <div class="field-panel-head">
+      <div>
+        <h2>Prospect Terbaru</h2>
+        <p>Aktivitas input terakhir.</p>
+      </div>
+    </div>
+    <div class="mini-feed">
+      <% recent.forEach(p => { %>
+        <a href="/sales/prospects/<%= p.id %>" class="mini-feed-row">
+          <span><%= p.kode_prospect %></span>
+          <b><%= p.nama %></b>
+          <small><%= prospectStatusLabel(p.status) %></small>
+        </a>
+      <% }) %>
+      <% if(!recent.length){ %><div class="field-empty">Belum ada prospect.</div><% } %>
+    </div>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a class="on" href="/sales/home"><span>🏠</span>Home</a>
+  <a href="/sales/prospects"><span>👥</span>Prospect</a>
+  <a class="nav-fab" href="/sales/prospect/new"><span>＋</span></a>
+  <a href="/sales/prospects?status=DIKIRIM_TEKNISI"><span>🧰</span>Status</a>
+  <a href="/sales/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

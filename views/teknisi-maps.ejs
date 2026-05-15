@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Maps Jaringan • Teknisi App</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="field-page-head"><a href="/teknisi/home">‹</a><div><h1>Maps Jaringan</h1><p>Daftar FAT/ODP untuk bantuan lapangan.</p></div></header>
+  <div class="field-skeleton-map"><span>🗺️ Daftar titik jaringan</span></div>
+  <div class="field-search-box"><input id="pointSearch" placeholder="Cari nama / area FAT ODP" oninput="filterPoints(this.value)"></div>
+  <section class="field-pin-list" id="pointList">
+    <% points.forEach(p => { %>
+      <div class="field-pin" data-search="<%= String((p.nama||'')+' '+(p.area||'')+' '+(p.tipe||'')).toLowerCase() %>">
+        <div><h3><%= p.nama %></h3><p><%= p.tipe %> • <%= p.area || '-' %><br>Port: <%= p.ports_available ?? '-' %> tersedia / <%= p.total_ports ?? '-' %> total • <%= p.status_port || 'aktif' %></p></div>
+        <a href="https://www.google.com/maps?q=<%= p.latitude %>,<%= p.longitude %>" data-map-link data-url="https://www.google.com/maps?q=<%= p.latitude %>,<%= p.longitude %>" data-lat="<%= p.latitude %>" data-lng="<%= p.longitude %>" data-label="<%= p.nama %>">Maps</a>
+      </div>
+    <% }) %>
+    <% if(!points.length){ %><div class="field-empty">Belum ada data titik jaringan.</div><% } %>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab on" href="/teknisi/maps"><span>🗺️</span></a>
+  <a href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+<script>
+function filterPoints(q){q=(q||'').toLowerCase();document.querySelectorAll('#pointList .field-pin').forEach(el=>{el.style.display=el.dataset.search.includes(q)?'grid':'none';});}
+</script>
+</body>
+</html>

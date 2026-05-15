@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <title>Starlite Hub — Login</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#061b3a;--navy2:#0a3570;--blue:#0d6efd;--cyan:#38bdf8;--purple:#7c3aed;--soft:#f3f8ff;--border:#dce9f7;--text:#071b37;--muted:#6f86a6;--red:#ef4444;--green:#10b981}
+    html,body{min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);background:radial-gradient(circle at 8% 0%,#e9f7ff 0,#f8fbff 32%,#f6f1ff 100%);overflow-x:hidden}
+    body{display:grid;place-items:center;padding:28px}
+    .login-shell{width:min(1180px,100%);min-height:690px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:34px;overflow:hidden;background:rgba(255,255,255,.62);box-shadow:0 35px 90px rgba(8,47,99,.16);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(16px);position:relative}
+    .brand-panel{position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#041d47 0%,#083f9d 54%,#7c3aed 100%);color:#fff}
+    .brand-panel::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.28) 1px,transparent 1px);background-size:30px 30px;opacity:.35}
+    .brand-panel::after{content:'';position:absolute;width:620px;height:620px;border-radius:50%;left:-210px;bottom:-230px;background:radial-gradient(circle,rgba(56,189,248,.38),transparent 62%)}
+    .orb{position:absolute;border-radius:50%;filter:blur(.2px);opacity:.45}.orb.one{width:160px;height:160px;right:54px;top:78px;background:linear-gradient(135deg,#38bdf8,#7c3aed)}.orb.two{width:230px;height:230px;right:-90px;bottom:-80px;background:linear-gradient(135deg,#fff,#38bdf8);opacity:.18}
+    .stars{position:absolute;inset:0;pointer-events:none}.stars span{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 16px #fff;opacity:.8}.stars span:nth-child(1){left:18%;top:20%}.stars span:nth-child(2){left:68%;top:16%}.stars span:nth-child(3){left:58%;top:42%}.stars span:nth-child(4){left:88%;top:48%}.stars span:nth-child(5){left:36%;top:72%}
+    .brand-content,.brand-bottom{position:relative;z-index:2}.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:52px}.brand-logo img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(0,0,0,.2))}.brand-logo b{font-size:1.5rem;letter-spacing:.02em}.brand-logo small{display:block;color:rgba(255,255,255,.68);font-weight:800;margin-top:2px;font-size:.75rem}
+    .headline{font-size:clamp(2rem,4vw,3.35rem);line-height:1.05;font-weight:950;letter-spacing:-.08em;max-width:490px}.headline span{display:block;background:linear-gradient(90deg,#67e8f9,#a78bfa,#fff);-webkit-background-clip:text;color:transparent}.desc{max-width:390px;margin-top:18px;color:rgba(255,255,255,.78);font-size:.98rem;line-height:1.75;font-weight:600}
+    .rocket{position:absolute;right:14%;bottom:18%;width:170px;height:170px;transform:rotate(-28deg);z-index:1;opacity:.95}.rocket::before{content:'🚀';font-size:8rem;filter:drop-shadow(0 25px 35px rgba(0,0,0,.26))}.rocket::after{content:'';position:absolute;width:260px;height:14px;right:92px;top:96px;border-radius:999px;background:linear-gradient(90deg,transparent,#38bdf8,#a78bfa,#fff);box-shadow:0 0 32px rgba(56,189,248,.8);transform:rotate(-8deg)}
+    .feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative;z-index:2}.feature{display:flex;gap:10px;align-items:flex-start;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}.feature i{width:38px;height:38px;border-radius:15px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-style:normal;border:1px solid rgba(255,255,255,.18)}.feature b{display:block;font-size:.78rem}.feature small{display:block;font-size:.68rem;color:rgba(255,255,255,.64);line-height:1.45;margin-top:2px}
+    .form-panel{display:flex;align-items:center;justify-content:center;padding:52px;background:rgba(255,255,255,.72)}.card{width:100%;max-width:430px;padding:36px;border-radius:30px;background:#fff;box-shadow:0 24px 70px rgba(8,47,99,.12);border:1px solid #eef4fb}.card-logo{display:flex;justify-content:center;margin-bottom:28px}.card-logo img{width:min(290px,100%);height:auto;display:block}.title{font-size:2rem;font-weight:950;letter-spacing:-.07em;margin-bottom:8px}.sub{color:var(--muted);line-height:1.6;font-size:.9rem;font-weight:600;margin-bottom:26px}.alert{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:16px;background:#fff1f2;border:1.5px solid #fecdd3;color:#be123c;font-size:.83rem;font-weight:900;margin-bottom:18px}.fg{margin-bottom:15px}.input{height:56px;border:1.5px solid var(--border);background:#f8fbff;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 16px;transition:.18s}.input:focus-within{border-color:#60a5fa;background:#fff;box-shadow:0 0 0 4px rgba(56,189,248,.14)}.input svg{width:20px;height:20px;color:#8097b5;flex-shrink:0}.input input{border:0;outline:0;background:transparent;width:100%;height:100%;font:inherit;font-size:.92rem;color:var(--text);font-weight:700}.input input::placeholder{color:#9aabc0}.eye{border:0;background:transparent;color:#8097b5;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:9px}.eye:hover{background:#eef6ff;color:#0d6efd}.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 22px;color:var(--muted);font-size:.82rem;font-weight:800}.meta label{display:flex;align-items:center;gap:8px}.meta input{accent-color:#0d6efd}.meta a{color:#0d6efd;text-decoration:none}.btn-login{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(135deg,#0d6efd,#7c3aed);color:#fff;font:inherit;font-weight:950;letter-spacing:.02em;font-size:.95rem;box-shadow:0 16px 34px rgba(13,110,253,.28);cursor:pointer;transition:.15s}.btn-login:hover{transform:translateY(-1px);box-shadow:0 22px 44px rgba(13,110,253,.34)}.divider{display:flex;align-items:center;gap:12px;margin:28px 0 18px;color:#9aaec5;font-size:.78rem;font-weight:900}.divider::before,.divider::after{content:'';height:1px;background:#e1ecf7;flex:1}.help{text-align:center;color:#7b90ad;font-size:.82rem;font-weight:700}.help a{color:#0d6efd;text-decoration:none;font-weight:900}.back{display:block;text-align:center;margin-top:16px;color:#7b90ad;text-decoration:none;font-size:.78rem;font-weight:850}.mobile-brand{display:none;text-align:center;margin-bottom:22px}.mobile-brand img{width:235px;max-width:100%}
+    @media(max-width:950px){body{padding:0}.login-shell{min-height:100vh;border-radius:0;grid-template-columns:1fr;background:transparent;box-shadow:none;border:0}.brand-panel{display:none}.form-panel{min-height:100vh;padding:24px}.card{max-width:480px;border-radius:28px}.mobile-brand{display:block}.card-logo{display:none}}
+    @media(max-width:460px){.form-panel{padding:18px}.card{padding:24px 20px}.title{font-size:1.65rem}.meta{font-size:.76rem}.input{height:54px}.btn-login{height:54px}}
+  </style>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="brand-panel" aria-label="Starlite branding">
+      <div class="orb one"></div><div class="orb two"></div><div class="stars"><span></span><span></span><span></span><span></span><span></span></div><div class="rocket" aria-hidden="true"></div>
+      <div class="brand-content">
+        <div class="brand-logo"><img src="/static/brand/starlite-mark.png" alt="Starlite"><div><b>STARLITE</b><small>ISP Control Platform</small></div></div>
+        <h1 class="headline">Powering Connections.<span>Lighting Futures.</span></h1>
+        <p class="desc">Kelola prospect, pemasangan, pelanggan, gangguan, warehouse, sales, dan teknisi dalam satu platform operasional.</p>
+      </div>
+      <div class="brand-bottom">
+        <div class="feature-row">
+          <div class="feature"><i>⚡</i><div><b>High Speed</b><small>Operasional cepat dan rapi.</small></div></div>
+          <div class="feature"><i>🛡️</i><div><b>Reliable</b><small>Monitoring tim & pelanggan.</small></div></div>
+          <div class="feature"><i>📡</i><div><b>Connected</b><small>Sales, teknisi, admin.</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <div class="card">
+        <div class="mobile-brand"><img src="/static/brand/starlite-logo.png" alt="Starlite"></div>
+        <div class="card-logo"><img src="/static/brand/starlite-logo.png" alt="Starlite"></div>
+        <h2 class="title">Welcome Back</h2>
+        <p class="sub">Masuk untuk mengakses dashboard dan aplikasi operasional Starlite Hub.</p>
+        <% if(error){ %><div class="alert">⚠️ <span><%= error %></span></div><% } %>
+        <form action="/admin/login" method="POST" autocomplete="off">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="fg">
+            <div class="input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" name="username" placeholder="Username" required autocomplete="username">
+            </div>
+          </div>
+          <div class="fg">
+            <div class="input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input type="password" id="pwInput" name="password" placeholder="Password" required autocomplete="current-password">
+              <button type="button" class="eye" onclick="togglePw()" aria-label="Lihat password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="meta"><label><input type="checkbox" name="remember" checked> Tetap login sampai logout</label><a href="#">Forgot password?</a></div>
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+        <div class="divider">or</div>
+        <div class="help">Need help? <a href="/">Contact support</a></div>
+        <a class="back" href="/">← Kembali ke halaman publik</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    function togglePw(){
+      const inp=document.getElementById('pwInput');
+      inp.type=inp.type==='password'?'text':'password';
+    }
+  </script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

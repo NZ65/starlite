@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Starlite Admin — Notifikasi</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <%- include('_style') %>
+    <style>
+        .notif-list{display:grid;gap:12px}.notif-card{padding:16px 18px;border:1px solid var(--border);border-radius:16px;background:var(--white);box-shadow:0 10px 28px rgba(2,32,71,.04);display:grid;gap:6px;animation:fadeUp .35s ease both}.notif-card.unread{border-color:var(--blue-200);background:linear-gradient(135deg,#fff,#eff8ff)}.notif-title{font-weight:800;color:var(--text)}.notif-msg{white-space:pre-wrap;color:var(--text-2);font-size:.84rem;line-height:1.55}.notif-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.72rem;color:var(--text-3)}.notif-type{font-family:'JetBrains Mono',monospace;background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-100);padding:3px 8px;border-radius:999px}.read-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-500);display:inline-block}@media(max-width:700px){.notif-card{padding:14px}}
+    </style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'notifikasi', adminRole, adminNama }) %>
+<div class="main">
+    <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ham-btn" onclick="toggleSb()">☰</button><nav class="top-left"><a href="/admin" class="top-link">Dashboard</a><a href="/admin/notifikasi" class="top-link on">Notifikasi</a><a href="/admin/activity" class="top-link">Activity</a></nav></div></div>
+    <div class="content">
+        <% if(pesan){ %><div class="alert ok"><%= pesan %></div><% } %>
+        <% if(error){ %><div class="alert err"><%= error %></div><% } %>
+        <div class="card" style="padding:18px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+            <div><div class="ch-title">🔔 Notifikasi Dashboard</div><div class="ch-sub">Gangguan baru, pendaftaran teknisi, dan update teknisi dari Telegram.</div></div>
+            <form action="/admin/notifikasi/baca-semua" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-ghost" type="submit">Tandai semua dibaca</button></form>
+        </div>
+        <div class="notif-list">
+            <% if(notifications.length===0){ %><div class="empty-state"><div class="ei">🔔</div><p>Belum ada notifikasi dashboard.</p></div><% } %>
+            <% notifications.forEach(n=>{ %>
+                <div class="notif-card <%= n.is_read ? '' : 'unread' %>">
+                    <div class="notif-meta"><% if(!n.is_read){ %><span class="read-dot"></span><% } %><span class="notif-type"><%= n.tipe %></span><span><%= n.created_at_fmt %></span></div>
+                    <div class="notif-title"><%= n.title %></div>
+                    <div class="notif-msg"><%= n.message || '-' %></div>
+                    <% if(n.url){ %><div><a class="btn-mini" href="<%= n.url %>">Buka detail →</a></div><% } %>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</div>
+<script>function toggleSb(){sb.classList.toggle('open');overlay.classList.toggle('show')}function closeSb(){sb.classList.remove('open');overlay.classList.remove('show')}</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body></html>

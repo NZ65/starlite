@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Starlite Admin — Template Notifikasi</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<%- include('_style') %>
+<style>.grid{display:grid;grid-template-columns:360px 1fr;gap:18px}.tpl{padding:16px 18px;border-bottom:1px solid var(--border)}.tpl:last-child{border-bottom:0}.tpl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{font-size:.65rem;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--blue-50);color:var(--blue-700)}.pill.off{background:#fee2e2;color:#b91c1c}.body{white-space:pre-wrap;font-size:.78rem;line-height:1.65;color:var(--text-2);margin-top:8px;background:var(--bg);border-radius:10px;padding:10px}@media(max-width:980px){.grid{grid-template-columns:1fr}}</style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'notif', adminRole, adminNama }) %>
+<div class="main">
+  <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ham-btn" onclick="toggleSb()">☰</button><nav class="top-left"><a class="top-link" href="/admin/templates">Template Balasan</a><a class="top-link on" href="/admin/notifikasi-template">Template Notifikasi</a></nav></div><div class="top-right"><button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button><button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button></div></div>
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success" style="margin-bottom:18px">✅ <%= pesan %></div><% } %><% if(error){ %><div class="alert alert-error" style="margin-bottom:18px">⚠️ <%= error %></div><% } %>
+    <div class="card" style="margin-bottom:18px"><div class="ch"><div><div class="ch-title">📣 Template Pesan Notifikasi</div><div class="ch-sub">Gunakan variabel: {nama}, {id_vryx}, {kode_tiket}, {keluhan}, {status}, {prioritas}, {sla_deadline}, {alamat}, {maps_url}, {app_name}</div></div></div></div>
+    <div class="grid">
+      <div class="card"><div class="ch"><div><div class="ch-title">➕ Tambah / Update</div><div class="ch-sub">Tipe + channel yang sama akan diperbarui</div></div></div><div style="padding:18px"><form action="/admin/notifikasi-template/simpan" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="fg"><label>Tipe</label><select name="tipe"><option value="pelanggan_baru">pelanggan_baru</option><option value="tiket_baru">tiket_baru</option><option value="assign_teknisi">assign_teknisi</option><option value="status_update">status_update</option><option value="tiket_selesai">tiket_selesai</option></select></div><div class="fg"><label>Channel</label><select name="channel"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="telegram">Telegram</option></select></div><div class="fg"><label>Judul / Subject</label><input name="judul" placeholder="Opsional untuk WA/Telegram"></div><div class="fg"><label>Isi Pesan</label><textarea name="isi" required style="min-height:180px" placeholder="Halo {nama}, tiket {kode_tiket}..."></textarea></div><label style="display:flex;gap:8px;align-items:center;font-size:.8rem;margin-bottom:12px"><input type="checkbox" name="aktif" checked> Aktif</label><button class="btn-full" type="submit">Simpan Template →</button></form></div></div>
+      <div class="card"><div class="ch"><div><div class="ch-title">📋 Daftar Template</div><div class="ch-sub"><%= templates.length %> template</div></div></div><% if(!templates.length){ %><div class="empty-state"><div class="ei">📣</div><p>Belum ada template.</p></div><% } %><% templates.forEach(t=>{ %><div class="tpl"><div class="tpl-head"><b><%= t.tipe %></b><span class="pill"><%= t.channel %></span><span class="pill <%= t.aktif?'':'off' %>"><%= t.aktif?'aktif':'nonaktif' %></span></div><div style="font-size:.75rem;color:var(--text-3);margin-top:4px"><%= t.judul || '-' %></div><div class="body"><%= t.isi %></div><% if(['superadmin','administrator'].includes(adminRole)){ %><form action="/admin/notifikasi-template/hapus/<%= t.id %>" method="POST" onsubmit="return confirm('Hapus template ini?')" style="margin-top:8px"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger" type="submit" style="padding:5px 10px;font-size:.72rem">🗑 Hapus</button></form><% } %></div><% }) %></div>
+    </div>
+  </div>
+</div>
+<script>function toggleSb(){sb.classList.toggle('open');overlay.classList.toggle('show')}function closeSb(){sb.classList.remove('open');overlay.classList.remove('show')}function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');btnLight.classList.toggle('on',t==='light');btnDark.classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t)}(function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark')})();</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

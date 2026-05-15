@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Starlite Admin — Template Balasan</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <%- include('_style') %>
+    <style>
+        .page-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;}
+        .form-sticky{position:sticky;top:80px;}
+        .tpl-item{padding:18px 20px;border-bottom:1px solid var(--border);transition:background .12s;}
+        .tpl-item:last-child{border-bottom:none;}
+        .tpl-item:hover{background:var(--blue-50);}
+        .tpl-judul{font-size:.85rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+        .tpl-isi{font-size:.79rem;color:var(--text-2);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .tpl-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+        .tpl-by{font-size:.67rem;color:var(--text-3);}
+        .tpl-badge{background:var(--blue-50);color:var(--blue-600);border-radius:5px;padding:2px 8px;font-size:.65rem;font-weight:700;}
+        .tpl-badge.system{background:#f5f3ff;color:#7c3aed;}
+        .char-hint{font-size:.68rem;color:var(--text-3);text-align:right;margin-top:3px;}
+        @media(max-width:900px){.page-grid{grid-template-columns:1fr;}.form-sticky{position:static;}}
+    </style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'templates', adminRole, adminNama }) %>
+
+<div class="main">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <button class="ham-btn" onclick="toggleSb()">☰</button>
+            <nav class="top-left">
+                <a href="/admin" class="top-link">🎫 Dashboard</a>
+                <a href="/admin/templates" class="top-link on">📋 Template</a>
+                <a href="/admin/notifikasi-template" class="top-link">📣 Notifikasi</a>
+            </nav>
+        </div>
+        <div style="font-size:.85rem;font-weight:700;">Template Balasan</div>
+        <div class="top-right">
+            <div class="top-theme">
+                <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+                <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <% if(typeof pesan !== 'undefined' && pesan){ %>
+        <div class="alert alert-success" style="margin-bottom:18px;">✅ &nbsp;<%= pesan %></div>
+        <% } %>
+
+        <!-- INFO BANNER -->
+        <div style="background:linear-gradient(130deg,#f5f3ff,#ede9fe);border:1.5px solid #e9d5ff;border-radius:14px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:1.3rem;">📋</span>
+            <div>
+                <div style="font-size:.82rem;font-weight:700;color:#6d28d9;margin-bottom:2px;">Template Balasan</div>
+                <div style="font-size:.75rem;color:#7c3aed;">Template bisa dipakai di halaman detail tiket untuk mengisi catatan internal dengan cepat. Cocok untuk respons yang sering digunakan berulang.</div>
+            </div>
+        </div>
+
+        <div class="page-grid">
+            <!-- FORM TAMBAH -->
+            <div class="card form-sticky">
+                <div class="ch"><div><div class="ch-title">➕ Tambah Template</div><div class="ch-sub">Buat template balasan baru</div></div></div>
+                <div style="padding:18px;">
+                    <form action="/admin/templates/tambah" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="fg">
+                            <label>Judul Template</label>
+                            <input type="text" name="judul" placeholder="Contoh: Tiket Diterima" required maxlength="100">
+                        </div>
+                        <div class="fg">
+                            <label>Isi Template</label>
+                            <textarea name="isi" placeholder="Tulis isi balasan di sini..." required maxlength="1000" style="min-height:140px;"
+                                oninput="document.getElementById('cc').textContent=this.value.length"></textarea>
+                            <div class="char-hint"><span id="cc">0</span>/1000</div>
+                        </div>
+                        <button type="submit" class="btn-full">Simpan Template →</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DAFTAR TEMPLATE -->
+            <div class="card">
+                <div class="ch">
+                    <div><div class="ch-title">📋 Semua Template</div><div class="ch-sub"><%= templates.length %> template tersedia</div></div>
+                    <div style="background:var(--blue-50);color:var(--blue-600);border-radius:6px;padding:3px 10px;font-size:.72rem;font-weight:700;"><%= templates.length %></div>
+                </div>
+
+                <% if(templates.length===0){ %>
+                <div class="empty-state"><div class="ei">📋</div><p>Belum ada template. Buat yang pertama!</p></div>
+                <% }else{ %>
+                <% templates.forEach((t,i)=>{ %>
+                <div class="tpl-item">
+                    <div class="tpl-judul">
+                        <span style="width:26px;height:26px;border-radius:7px;background:var(--blue-50);color:var(--blue-600);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;"><%= i+1 %></span>
+                        <%= t.judul %>
+                        <span class="tpl-badge <%= t.created_by==='system'?'system':'' %>"><%= t.created_by==='system'?'Default':'Custom' %></span>
+                    </div>
+                    <div class="tpl-isi"><%= t.isi %></div>
+                    <div class="tpl-footer">
+                        <div class="tpl-by">Dibuat oleh @<%= t.created_by %></div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" class="btn-ghost" style="padding:4px 10px;font-size:.72rem;" data-template-id="<%= t.id %>" onclick="previewTpl(this.dataset.templateId)">👁 Preview</button>
+                            <form action="/admin/templates/hapus/<%= t.id %>" method="POST" onsubmit="return confirm('Hapus template ini?')">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="btn-danger" style="padding:4px 9px;font-size:.72rem;">🗑</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="previewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--white);border-radius:18px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:.88rem;font-weight:700;" id="previewTitle">Preview Template</div>
+            <button onclick="closePreview()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-3);">✕</button>
+        </div>
+        <div style="padding:20px;">
+            <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:.82rem;color:var(--text-2);line-height:1.75;white-space:pre-wrap;" id="previewBody"></div>
+        </div>
+        <div style="padding:0 20px 20px;">
+            <button onclick="closePreview()" class="btn-full">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+    function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+    function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');document.getElementById('btnLight').classList.toggle('on',t==='light');document.getElementById('btnDark').classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t);}
+    (function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark');})();
+
+    async function previewTpl(id){
+        if(!id) return;
+        try{
+            const res = await fetch(`/api/template/${id}`);
+            const data = await res.json();
+            document.getElementById('previewTitle').textContent = data.judul || 'Preview Template';
+            document.getElementById('previewBody').textContent = data.isi || '';
+            document.getElementById('previewModal').style.display='flex';
+        }catch(e){
+            alert('Gagal memuat template.');
+        }
+    }
+    function closePreview(){document.getElementById('previewModal').style.display='none';}
+    document.getElementById('previewModal').addEventListener('click',function(e){if(e.target===this)closePreview();});
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

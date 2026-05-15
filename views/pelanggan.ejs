@@ -1,0 +1,103 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pelanggan Aktif • Starlite</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#082f63"><link rel="apple-touch-icon" href="/static/icons/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><%- include('_style') %>
+<style>
+.customer-actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.customer-action-card{border:1.5px solid var(--border);background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--text-1);cursor:pointer;font-family:inherit;text-align:left;transition:.16s}.customer-action-card:hover{transform:translateY(-1px);border-color:var(--blue-400);background:var(--blue-50)}.customer-action-card i{width:44px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.25rem;background:var(--blue-50);box-shadow:0 10px 25px rgba(8,47,99,.06)}.customer-action-card b{display:block;font-size:.9rem;font-weight:900;letter-spacing:-.03em}.customer-action-card small{display:block;color:var(--text-3);font-size:.72rem;font-weight:800;line-height:1.45;margin-top:3px}.customer-filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.customer-tab{padding:9px 13px;border:1.5px solid var(--border);border-radius:999px;background:var(--card);color:var(--text-2);font-weight:900;font-size:.76rem;text-decoration:none}.customer-tab.on{background:linear-gradient(135deg,var(--blue-800),var(--blue-600));color:white;border-color:transparent;box-shadow:0 12px 24px rgba(14,165,233,.18)}.customer-card-list{display:none;gap:12px}.customer-card{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:14px;box-shadow:0 12px 30px rgba(8,47,99,.06)}.customer-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.customer-card h3{font-size:.98rem;margin:0 0 5px;font-weight:900;letter-spacing:-.035em}.customer-card p{margin:2px 0;color:var(--text-3);font-size:.74rem;line-height:1.45}.customer-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.customer-chipbox{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:9px}.customer-chipbox small{display:block;font-size:.58rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}.customer-chipbox b{font-size:.76rem;color:var(--text-2);line-height:1.35}.customer-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.customer-card-actions a,.customer-card-actions button{width:100%;justify-content:center}.status-chip{display:inline-flex;padding:4px 9px;border-radius:999px;background:var(--blue-50);color:var(--blue-700);font-size:.68rem;font-weight:900}.map-link{font-size:.72rem;color:var(--blue-700);text-decoration:none;font-weight:900}.file-box{background:var(--blue-50);border:1.5px dashed var(--border);border-radius:14px;padding:12px}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-card.customer-modal{width:min(880px,100%)}@media(max-width:900px){.customer-actions-grid{grid-template-columns:1fr}.customer-card-list{display:grid}.customer-table-wrap{display:none}.mini-grid{grid-template-columns:1fr}.customer-card-actions{grid-template-columns:1fr}}
+</style></head><body class="pelanggan-page clean-panel-page">
+<%- include('_sidebar', { page:'pelanggan', adminRole, adminNama, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;"><button class="ham-btn" type="button" onclick="toggleSb()">☰</button><button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button><div style="min-width:0"><div class="top-title">Pelanggan Aktif</div><div class="top-sub">Data pelanggan yang sudah aktif dan siap dipakai untuk tiket/helpdesk.</div></div></div>
+    <div class="top-right"><a href="/admin/export/pelanggan" class="btn-ghost">⬇ Export</a><button class="btn-primary" type="button" onclick="openModal('modalTambahPelanggan')">+ Tambah Pelanggan</button></div>
+  </div>
+
+  <div class="content">
+    <% if(typeof pesan !== 'undefined' && pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(typeof error !== 'undefined' && error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <% const cs = Object.fromEntries((statsPelanggan||[]).map(x=>[x.status_pelanggan, x.total])); const totalAktif = cs.aktif || 0; const totalSuspend = cs.suspend || 0; const totalNonaktif = cs.nonaktif || 0; const currentStatus = (filters && filters.status) || 'aktif'; %>
+
+    <section class="op-hero">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">👥 Customer Control</div>
+          <h1 class="op-title">Pelanggan aktif lebih mudah dipantau.</h1>
+          <p class="op-sub">Fokus ke kategori penting: aktif, ID resmi kosong, suspend, dan nonaktif. Detail pelanggan baru dibuka setelah kategori dipilih.</p>
+        </div>
+        <div class="op-hero-actions"><button class="btn-primary" type="button" onclick="openModal('modalTambahPelanggan')">+ Tambah Pelanggan</button><a href="/admin/calon-pelanggan" class="btn-ghost">Lihat Prospect</a></div>
+      </div>
+    </section>
+
+    <div class="op-stat-grid">
+      <a class="op-stat" style="--acc:#10b981" href="/admin/pelanggan?status=aktif"><span>Aktif</span><b><%= totalAktif %></b><small>pelanggan berjalan</small></a>
+      <a class="op-stat" style="--acc:#f59e0b" href="/admin/pelanggan?id_resmi=kosong"><span>ID resmi kosong</span><b><%= dataPelanggan.filter(p=>!p.id_pelanggan_starlite && p.status_pelanggan==='aktif').length %></b><small>perlu dilengkapi</small></a>
+      <a class="op-stat" style="--acc:#ef4444" href="/admin/pelanggan?status=suspend"><span>Suspend</span><b><%= totalSuspend %></b><small>perlu tindak lanjut</small></a>
+      <a class="op-stat" style="--acc:#64748b" href="/admin/pelanggan?status=nonaktif"><span>Nonaktif</span><b><%= totalNonaktif %></b><small>pelanggan berhenti</small></a>
+    </div>
+
+    <div class="customer-actions-grid">
+      <button class="customer-action-card" type="button" onclick="openModal('modalTambahPelanggan')"><i>➕</i><span><b>Tambah Pelanggan</b><small>Input manual lewat popup, bukan form panjang.</small></span></button>
+      <a class="customer-action-card" href="/admin/pelanggan?id_resmi=kosong"><i>🪪</i><span><b>ID Resmi Kosong</b><small>Lengkapi pelanggan aktif yang belum punya ID resmi.</small></span></a>
+      <a class="customer-action-card" href="/admin/calon-pelanggan?status=MENUNGGU_AKTIVASI"><i>✅</i><span><b>Konfirmasi dari Prospect</b><small>Aktivasi pelanggan sebaiknya dari detail prospect.</small></span></a>
+    </div>
+
+    <section class="op-card">
+      <div class="op-card-head">
+        <div><div class="op-card-title">Detail Pelanggan Terpilih</div><div class="op-card-sub"><%= dataPelanggan.length %> data tampil sesuai filter/kategori.</div></div>
+        <div class="op-search"><input id="searchP" placeholder="Cari ID, nama, HP..." oninput="filterRows()"><a class="btn-ghost" href="/admin/pelanggan">Reset</a></div>
+      </div>
+      <div class="op-card-body" style="padding-bottom:0">
+        <div class="customer-filter-tabs">
+          <a class="customer-tab <%= currentStatus==='aktif' && !(filters&&filters.id_resmi==='kosong')?'on':'' %>" href="/admin/pelanggan?status=aktif">Aktif</a>
+          <a class="customer-tab <%= filters&&filters.id_resmi==='kosong'?'on':'' %>" href="/admin/pelanggan?id_resmi=kosong">ID Resmi Kosong</a>
+          <a class="customer-tab <%= currentStatus==='suspend'?'on':'' %>" href="/admin/pelanggan?status=suspend">Suspend</a>
+          <a class="customer-tab <%= currentStatus==='nonaktif'?'on':'' %>" href="/admin/pelanggan?status=nonaktif">Nonaktif</a>
+          <a class="customer-tab <%= currentStatus==='semua'?'on':'' %>" href="/admin/pelanggan?status=semua">Semua</a>
+        </div>
+      </div>
+
+      <div class="tscroll customer-table-wrap">
+        <% if(dataPelanggan.length===0){ %><div class="op-empty">Belum ada pelanggan pada kategori ini.</div><% } else { %>
+        <table class="tbl" id="ptbl"><thead><tr><th>ID Internal</th><th>ID Resmi</th><th>Pelanggan</th><th>Kontak</th><th>Alamat</th><th>Paket/Harga</th><th>Tiket</th><th>Dokumen</th><th>Aksi</th></tr></thead><tbody>
+          <% dataPelanggan.forEach(p=>{ %>
+          <tr data-s="<%= (p.id_vryx+' '+(p.id_pelanggan_starlite||'')+' '+p.nama+' '+(p.no_hp||'')+' '+(p.email||'')).toLowerCase() %>">
+            <td><a class="tc-id" href="/admin/pelanggan/<%= p.id_vryx %>"><%= p.id_vryx %></a></td>
+            <td><span class="tc-id"><%= p.id_pelanggan_starlite || 'Belum ada' %></span></td>
+            <td><b><%= p.nama %></b><br><span class="status-chip"><%= customerStatusLabel(p) %></span></td>
+            <td><%= p.no_hp || '-' %><br><span class="tc-date"><%= p.email || '-' %></span></td>
+            <td style="max-width:230px"><div class="addr-txt"><%= p.alamat || '-' %></div><% if(p.maps_url){ %><a class="map-link" href="<%= p.maps_url %>" data-map-link data-url="<%= p.maps_url %>" data-label="<%= p.nama %>">📍 Maps</a><% } %></td>
+            <td><%= p.paket_layanan || '-' %><br><span class="tc-date"><%= formatRupiah(p.harga_bulanan || 100000) %></span></td>
+            <td><span class="tiket-pill"><%= p.total_tiket || 0 %></span> <% if(parseInt(p.pending_tiket||0)>0){ %><span class="tiket-pill pending-pill"><%= p.pending_tiket %> pending</span><% } %></td>
+            <td><%= p.foto_rumah_path?'🏠':'' %> <%= p.foto_ktp_path?'🪪':'' %></td>
+            <td><div class="op-table-actions"><a class="btn-mini" href="/admin/pelanggan/<%= p.id_vryx %>">Detail</a><button class="btn-ghost" data-id="<%= p.id_vryx %>" data-nama="<%= p.nama %>" data-hp="<%= p.no_hp || '' %>" data-email="<%= p.email || '' %>" data-alamat="<%= p.alamat || '' %>" data-patokan="<%= p.patokan || '' %>" data-maps="<%= p.maps_url || '' %>" data-lat="<%= p.latitude || '' %>" data-lng="<%= p.longitude || '' %>" data-status="<%= p.status_pelanggan || 'aktif' %>" onclick="openEditFromBtn(this)">Edit</button><form action="/admin/pelanggan/hapus/<%= p.id_vryx %>" method="POST" onsubmit="return confirm('Hapus pelanggan ini?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger" type="submit">Hapus</button></form></div></td>
+          </tr>
+          <% }) %>
+        </tbody></table><% } %>
+      </div>
+
+      <div class="op-card-body customer-card-list">
+        <% dataPelanggan.forEach(p=>{ %>
+          <article class="customer-card" data-s="<%= (p.id_vryx+' '+(p.id_pelanggan_starlite||'')+' '+p.nama+' '+(p.no_hp||'')+' '+(p.email||'')).toLowerCase() %>">
+            <div class="customer-card-top"><div><span class="op-code"><%= p.id_vryx %></span><h3><%= p.nama %></h3><p><%= p.no_hp || '-' %> • <%= p.email || '-' %></p></div><span class="status-chip"><%= customerStatusLabel(p) %></span></div>
+            <div class="customer-card-grid"><div class="customer-chipbox"><small>ID Resmi</small><b><%= p.id_pelanggan_starlite || 'Belum ada' %></b></div><div class="customer-chipbox"><small>Paket</small><b><%= p.paket_layanan || '-' %><br><%= formatRupiah(p.harga_bulanan || 100000) %></b></div><div class="customer-chipbox"><small>Tiket</small><b><%= p.total_tiket || 0 %> tiket</b></div><div class="customer-chipbox"><small>Alamat</small><b><%= p.alamat || '-' %></b></div></div>
+            <div class="customer-card-actions"><a class="btn-mini" href="/admin/pelanggan/<%= p.id_vryx %>">Detail</a><button class="btn-ghost" data-id="<%= p.id_vryx %>" data-nama="<%= p.nama %>" data-hp="<%= p.no_hp || '' %>" data-email="<%= p.email || '' %>" data-alamat="<%= p.alamat || '' %>" data-patokan="<%= p.patokan || '' %>" data-maps="<%= p.maps_url || '' %>" data-lat="<%= p.latitude || '' %>" data-lng="<%= p.longitude || '' %>" data-status="<%= p.status_pelanggan || 'aktif' %>" onclick="openEditFromBtn(this)">Edit</button><% if(p.maps_url){ %><a class="btn-ghost" href="<%= p.maps_url %>" data-map-link data-url="<%= p.maps_url %>" data-label="<%= p.nama %>">Maps</a><% } %><form action="/admin/pelanggan/hapus/<%= p.id_vryx %>" method="POST" onsubmit="return confirm('Hapus pelanggan ini?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger" type="submit">Hapus</button></form></div>
+          </article>
+        <% }) %>
+        <% if(!dataPelanggan.length){ %><div class="op-empty">Belum ada pelanggan pada kategori ini.</div><% } %>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modalTambahPelanggan" onclick="if(event.target===this)closeModal('modalTambahPelanggan')"><div class="modal-card customer-modal"><div class="modal-head"><div><div class="modal-title">Tambah Pelanggan Manual</div><div class="modal-sub">Gunakan untuk input manual. Dari prospect lebih disarankan lewat tombol Konfirmasi Pelanggan Aktif.</div></div><button class="modal-close" type="button" onclick="closeModal('modalTambahPelanggan')">✕</button></div><form id="formTambahPelanggan" action="/admin/pelanggan/tambah?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="form-two"><div class="fg"><label>ID Internal</label><div class="id-box">Otomatis CUST-000001</div></div><div class="fg"><label>ID Resmi Starlite <span style="color:var(--text-3);font-weight:600">opsional</span></label><input name="id_pelanggan_starlite" placeholder="STL-xxxxxx / kosongkan dulu"></div><div class="fg"><label>Nama Lengkap *</label><input name="nama" required></div><div class="fg"><label>No. HP / WA *</label><input name="no_hp" required placeholder="08xxxx"></div><div class="fg"><label>Email</label><input name="email" type="email"></div><div class="fg"><label>Status</label><select name="status_pelanggan"><option value="aktif">Aktif</option><option value="suspend">Suspend</option><option value="nonaktif">Nonaktif</option><option value="calon">Calon</option></select></div><div class="fg"><label>Paket Otomatis</label><div class="id-box">200 Mbps — Rp100.000</div></div><div class="fg"><label>Maps URL</label><input name="maps_url" placeholder="Tempel link Google Maps"></div><div class="fg"><label>Latitude</label><input name="latitude" inputmode="decimal" placeholder="-6.123456"></div><div class="fg"><label>Longitude</label><input name="longitude" inputmode="decimal" placeholder="106.123456"></div><div class="fg full"><label>Alamat *</label><textarea name="alamat" required></textarea></div><div class="fg full"><label>Patokan</label><textarea name="patokan" placeholder="Dekat masjid / warung / tiang..."></textarea></div><div class="fg file-box"><label>Foto Rumah</label><input type="file" name="foto_rumah" accept="image/*,.pdf"></div><div class="fg file-box"><label>Foto KTP</label><input type="file" name="foto_ktp" accept="image/*,.pdf"></div></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalTambahPelanggan')">Batal</button><button class="btn-primary" type="submit">Simpan Pelanggan</button></div></form></div></div>
+
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeModal('editModal')"><div class="modal-card customer-modal"><div class="modal-head"><div><div class="modal-title">Edit Pelanggan</div><div class="modal-sub">Perbarui data pelanggan aktif / nonaktif.</div></div><button class="modal-close" type="button" onclick="closeModal('editModal')">✕</button></div><form id="editForm" method="POST" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="form-two"><div class="fg"><label>Nama</label><input id="editNama" name="nama" required></div><div class="fg"><label>No. HP / WA</label><input id="editHp" name="no_hp" required></div><div class="fg"><label>Email</label><input id="editEmail" name="email" type="email"></div><div class="fg"><label>Status</label><select id="editStatus" name="status_pelanggan"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option><option value="suspend">Suspend</option><option value="calon">Calon</option></select></div><div class="fg"><label>Paket Otomatis</label><div class="id-box">200 Mbps — Rp100.000</div></div><div class="fg"><label>Maps URL</label><input id="editMaps" name="maps_url" placeholder="Tempel link Google Maps"></div><div class="fg"><label>Latitude</label><input id="editLat" name="latitude" inputmode="decimal"></div><div class="fg"><label>Longitude</label><input id="editLng" name="longitude" inputmode="decimal"></div><div class="fg full"><label>Alamat</label><textarea id="editAlamat" name="alamat" required></textarea></div><div class="fg full"><label>Patokan</label><textarea id="editPatokan" name="patokan"></textarea></div><div class="fg file-box"><label>Ganti Foto Rumah</label><input type="file" name="foto_rumah" accept="image/*,.pdf"></div><div class="fg file-box"><label>Ganti Foto KTP</label><input type="file" name="foto_ktp" accept="image/*,.pdf"></div></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('editModal')">Batal</button><button class="btn-primary" type="submit">Simpan Perubahan</button></div></form></div></div>
+
+<script>
+function filterRows(){const q=(document.getElementById('searchP')?.value||'').toLowerCase();document.querySelectorAll('[data-s]').forEach(r=>r.style.display=(!q||r.dataset.s.includes(q))?'':'none')}
+function extractCoords(text){text=text||'';const patterns=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i,/!3d(-?\d+(?:\.\d+)?).*?!4d(-?\d+(?:\.\d+)?)/i,/[?&]q=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i,/[?&]ll=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i];for(const p of patterns){const m=text.match(p); if(m) return {lat:m[1],lng:m[2]};}return null;}
+function wireMapsAutoFill(form){const maps=form.querySelector('[name="maps_url"]'),lat=form.querySelector('[name="latitude"]'),lng=form.querySelector('[name="longitude"]');if(!maps||!lat||!lng) return;const fill=()=>{const c=extractCoords(maps.value);if(c){if(!lat.value.trim()) lat.value=c.lat;if(!lng.value.trim()) lng.value=c.lng;}};maps.addEventListener('change',fill);maps.addEventListener('blur',fill)}
+document.querySelectorAll('form').forEach(wireMapsAutoFill);
+function openEditFromBtn(b){const f=document.getElementById('editForm');f.action='/admin/pelanggan/edit/'+encodeURIComponent(b.dataset.id)+'?_csrf='+encodeURIComponent('<%= csrfToken %>');document.getElementById('editNama').value=b.dataset.nama||'';document.getElementById('editHp').value=b.dataset.hp||'';document.getElementById('editEmail').value=b.dataset.email||'';document.getElementById('editAlamat').value=b.dataset.alamat||'';document.getElementById('editPatokan').value=b.dataset.patokan||'';document.getElementById('editMaps').value=b.dataset.maps||'';document.getElementById('editLat').value=b.dataset.lat||'';document.getElementById('editLng').value=b.dataset.lng||'';document.getElementById('editStatus').value=b.dataset.status||'aktif';openModal('editModal')}
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body></html>

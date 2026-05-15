@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Gangguan Saya • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="field-page-head">
+    <a href="/teknisi/home">‹</a>
+    <div><h1>Gangguan Saya</h1><p>Tiket gangguan yang ditugaskan ke kamu.</p></div>
+  </header>
+  <section class="field-list spaced">
+    <% tickets.forEach(t => { %>
+      <article class="field-card-item">
+        <div class="field-card-main">
+          <div class="field-card-code"><%= t.kode_tiket || ('#'+t.id) %></div>
+          <h3><%= t.nama || t.id_vryx || '-' %></h3>
+          <p><%= t.no_hp || '-' %> • <%= t.prioritas %></p>
+          <p><%= t.keluhan || '-' %></p>
+          <span class="field-badge"><%= t.status %></span>
+        </div>
+        <div class="field-card-actions">
+          <% if(t.maps_url){ %><a href="<%= t.maps_url %>" class="native-map-link" data-map-link data-url="<%= t.maps_url %>" data-lat="<%= t.latitude || '' %>" data-lng="<%= t.longitude || '' %>" data-label="<%= t.nama %>">Maps</a><% } %>
+          <a href="/teknisi/tickets/<%= t.id %>">Update</a>
+        </div>
+      </article>
+    <% }) %>
+    <% if(!tickets.length){ %><div class="field-empty">Tidak ada tiket gangguan.</div><% } %>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a class="on" href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

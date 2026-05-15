@@ -1,0 +1,124 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Map • Starlite</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3L4Dwx7MIYhhFQ7YwZbFcd9MxNbts=" crossorigin=""><%- include('_style') %></head><body class="network-page"><%- include('_sidebar', { page:'network', csrfToken, adminNama, adminRole, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <button class="ham-btn" type="button" onclick="toggleSb()">☰</button>
+      <button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button>
+      <div style="min-width:0"><div class="top-title">Network Map</div><div class="top-sub">Peta FAT/ODP dan titik jaringan Starlite.</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %><% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="op-hero" style="margin-bottom:16px">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">🗺️ Network Operation</div>
+          <h1 class="op-title">Peta jaringan lebih clean.</h1>
+          <p class="op-sub">Titik di peta cukup menampilkan nama FAT/ODP. Detail teknis tetap tersedia di kartu bawah supaya tampilan tidak ramai.</p>
+        </div>
+        <div class="op-hero-actions">
+          <a class="btn-ghost" href="#titik-jaringan">Lihat Titik</a>
+          <% if(['superadmin','administrator','helpdesk'].includes(adminRole)){ %><button class="btn-primary" type="button" onclick="openModal('modalTambahTitik')">+ Tambah Titik</button><% } %>
+        </div>
+      </div>
+    </section>
+
+    <div class="op-stat-grid">
+      <% const tipeMap = (points||[]).reduce((a,p)=>{ const k=(p.tipe||'POINT').toUpperCase(); a[k]=(a[k]||0)+1; return a; },{}); %>
+      <a class="op-stat" style="--acc:#0ea5e9" href="#titik-jaringan"><span>Total Titik</span><b><%= points.length %></b><small>tersimpan</small></a>
+      <a class="op-stat" style="--acc:#10b981" href="#titik-jaringan"><span>FAT</span><b><%= tipeMap.FAT || 0 %></b><small>titik distribusi</small></a>
+      <a class="op-stat" style="--acc:#6366f1" href="#titik-jaringan"><span>ODP</span><b><%= tipeMap.ODP || 0 %></b><small>titik pelanggan</small></a>
+      <a class="op-stat" style="--acc:#f59e0b" href="#riwayat-map"><span>File Import</span><b><%= files.length %></b><small>versi KML/KMZ</small></a>
+    </div>
+
+    <div class="network-layout">
+      <section class="card network-map-card">
+        <div class="ch"><div><div class="ch-title">Peta FAT/ODP</div><div class="ch-sub">Marker hanya menampilkan nama titik supaya map tidak penuh.</div></div></div>
+        <div style="padding:14px"><div id="networkMap"><div class="map-fallback">Memuat peta...<br><span style="font-size:.72rem;color:var(--text-3)">Jika internet/CDN tidak tersedia, gunakan daftar titik di bawah.</span></div></div></div>
+      </section>
+
+      <div class="network-tools">
+        <% if(['superadmin','administrator','helpdesk'].includes(adminRole)){ %>
+          <section class="card">
+            <div class="ch"><div><div class="ch-title">Import KML/KMZ</div><div class="ch-sub">Upload file besar dipisah dari upload foto/avatar.</div></div></div>
+            <div class="network-mini-form">
+              <form action="/admin/network-map/import?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="fg"><label>Nama File / Versi</label><input name="nama_file" placeholder="Area Brebes v1"></div>
+                <div class="fg"><label>Area</label><input name="area" placeholder="Brebes Kota"></div>
+                <div class="fg"><label>File KML/KMZ</label><input type="file" name="kml_file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" required><small style="display:block;margin-top:6px;color:var(--text-2)">Maks. <%= typeof mapUploadMaxMb !== 'undefined' ? mapUploadMaxMb : 100 %>MB. Untuk file besar, lebih ringan pakai KMZ.</small></div>
+                <button class="btn-full">Import Titik</button>
+              </form>
+            </div>
+          </section>
+        <% } else { %>
+          <section class="card"><div class="ch"><div><div class="ch-title">Mode Teknisi</div><div class="ch-sub">Teknisi melihat titik jaringan tanpa edit/import.</div></div></div><div style="padding:18px;color:var(--text-2);font-size:.86rem;line-height:1.7">Gunakan peta dan daftar titik untuk memilih FAT/ODP terdekat yang masih tersedia.</div></section>
+        <% } %>
+      </div>
+    </div>
+
+    <section class="card" id="titik-jaringan" style="margin-top:16px">
+      <div class="ch"><div><div class="ch-title">Titik Jaringan</div><div class="ch-sub"><%= points.length %> titik tersimpan. Daftar dibuat sederhana: nama FAT/ODP jadi fokus utama.</div></div></div>
+      <div class="network-point-list">
+        <% points.forEach(p=>{ %>
+          <article class="network-point-card">
+            <b><%= p.nama %></b>
+            <small><%= p.tipe || 'POINT' %> • <%= p.area || 'Tanpa area' %></small>
+            <small>Port: <%= p.ports_available ?? '-' %> / <%= p.total_ports ?? '-' %> • <%= p.status_port || 'aktif' %></small>
+          </article>
+        <% }) %>
+        <% if(!points.length){ %><div class="op-empty" style="grid-column:1/-1">Belum ada titik jaringan.</div><% } %>
+      </div>
+    </section>
+
+    <section class="card network-history" id="riwayat-map">
+      <div class="ch"><div><div class="ch-title">Riwayat File KML/KMZ</div><div class="ch-sub">Manajemen versi maps jaringan.</div></div></div>
+      <div class="tscroll"><table class="tbl"><thead><tr><th>Nama</th><th>Original</th><th>Area</th><th>Total Titik</th><th>Upload By</th><th>Tanggal</th></tr></thead><tbody><% files.forEach(f=>{ %><tr><td><%= f.nama_file %></td><td><%= f.original_name || '-' %></td><td><%= f.area || '-' %></td><td><%= f.total_points || 0 %></td><td><%= f.uploaded_by || '-' %></td><td class="tc-date"><%= formatTgl(f.created_at) %></td></tr><% }) %><% if(!files.length){ %><tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:20px">Belum ada file import.</td></tr><% } %></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<% if(['superadmin','administrator','helpdesk'].includes(adminRole)){ %>
+<div class="modal-backdrop" id="modalTambahTitik" onclick="if(event.target===this)closeModal('modalTambahTitik')">
+  <div class="modal-card op-modal-wide">
+    <div class="modal-head"><div><div class="modal-title">Tambah Titik Manual</div><div class="modal-sub">Isi nama FAT/ODP dan koordinat. Nama titik akan tampil di marker peta.</div></div><button class="modal-close" type="button" onclick="closeModal('modalTambahTitik')">✕</button></div>
+    <form action="/admin/network-map/point/tambah" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="modal-body"><div class="form-two">
+        <div class="fg"><label>Nama Titik</label><input name="nama" placeholder="FAT-001" required></div>
+        <div class="fg"><label>Tipe</label><select name="tipe"><option>FAT</option><option>ODP</option><option>TIANG</option><option>POINT</option></select></div>
+        <div class="fg"><label>Area</label><input name="area"></div>
+        <div class="fg"><label>Status Port</label><select name="status_port"><option value="aktif">Aktif</option><option value="penuh">Penuh</option><option value="rusak">Rusak</option><option value="cadangan">Cadangan</option></select></div>
+        <div class="fg"><label>Latitude</label><input name="latitude" required></div>
+        <div class="fg"><label>Longitude</label><input name="longitude" required></div>
+        <div class="fg"><label>Jumlah Port</label><input name="total_ports" inputmode="numeric" placeholder="8/16"></div>
+        <div class="fg"><label>Port Tersedia</label><input name="ports_available" inputmode="numeric" placeholder="4"></div>
+        <div class="fg"><label>Port Terpakai</label><input name="ports_used" inputmode="numeric" placeholder="4"></div>
+        <div class="fg full"><label>Catatan</label><textarea name="catatan"></textarea></div>
+      </div></div>
+      <div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalTambahTitik')">Batal</button><button class="btn-primary" type="submit">Tambah Titik</button></div>
+    </form>
+  </div>
+</div>
+<% } %>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const networkPoints = <%- JSON.stringify((points||[]).filter(p=>p.latitude && p.longitude).map(p=>({nama:p.nama,tipe:p.tipe,area:p.area,lat:Number(p.latitude),lng:Number(p.longitude),status:p.status_port,ports_available:p.ports_available,total_ports:p.total_ports}))).replace(/</g,'\\u003c') %>;
+(function(){
+  const el=document.getElementById('networkMap');
+  if(!el) return;
+  if(!window.L){ el.innerHTML='<div class="map-fallback">Peta belum bisa dimuat.<br><span style="font-size:.72rem;color:var(--text-3)">Cek koneksi internet/CDN. Daftar FAT/ODP tetap tersedia di bawah.</span></div>'; return; }
+  const valid=networkPoints.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+  const center=valid.length?[valid[0].lat,valid[0].lng]:[-6.8797,109.1256];
+  const map=L.map(el,{scrollWheelZoom:false}).setView(center, valid.length?15:11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  const bounds=[];
+  valid.forEach(p=>{ const marker=L.marker([p.lat,p.lng]).addTo(map); marker.bindTooltip(String(p.nama||'Titik'),{permanent:false,direction:'top'}); marker.bindPopup('<b>'+String(p.nama||'Titik').replace(/[<>]/g,'')+'</b><br><small>'+String(p.tipe||'POINT')+' • '+String(p.area||'-')+'</small>'); bounds.push([p.lat,p.lng]); });
+  if(bounds.length>1) map.fitBounds(bounds,{padding:[28,28]});
+  if(!bounds.length){ el.querySelector('.map-fallback')?.remove(); }
+})();
+</script>
+</body></html>

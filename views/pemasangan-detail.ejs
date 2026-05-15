@@ -1,0 +1,110 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= order.kode_order %> • Pemasangan</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><%- include('_style') %></head><body>
+<%- include('_sidebar', { page:'pemasangan', csrfToken, adminNama, adminRole, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div><div class="top-title"><%= order.kode_order %> — <%= order.nama %></div><div class="top-sub">Admin cukup validasi pelanggan dan konfirmasi aktif. Status order mengikuti update teknisi.</div></div>
+    <a class="btn-ghost" href="/admin/pemasangan">← Kembali</a>
+  </div>
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="op-hero op-order-hero">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">🧰 <%= order.kode_order %></div>
+          <h1 class="op-title"><%= order.nama %></h1>
+          <p class="op-sub"><%= order.alamat || 'Alamat belum diisi' %></p>
+          <div class="op-progress">
+            <% const steps=['DIKIRIM','DITERIMA','JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI','SELESAI']; const stepIndex=steps.indexOf(order.order_status); steps.forEach((st,i)=>{ %><span class="op-step <%= (stepIndex>=i || order.order_status===st)?'on':'' %>"><%= orderStatusLabel(st) %></span><% }) %>
+          </div>
+        </div>
+        <div class="op-hero-actions">
+          <span class="badge <%= order.order_status==='SELESAI'?'badge-selesai':(order.order_status==='ESKALASI'||order.order_status==='BATAL'?'badge-batal':(order.order_status==='DIKIRIM'||order.order_status==='DITERIMA'||order.order_status==='PROSES'||order.order_status==='ON_SITE'||order.order_status==='JALAN'?'badge-proses':'badge-pending')) %>"><%= orderStatusLabel(order.order_status) %></span>
+          <% if(order.no_hp){ %><a class="btn-ghost" target="_blank" href="https://wa.me/<%= String(order.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>">WhatsApp</a><% } %>
+          <% if(order.maps_url){ %><a class="btn-ghost" target="_blank" href="<%= order.maps_url %>">Buka Maps</a><% } %>
+        </div>
+      </div>
+    </section>
+
+    <% if(adminRole!=='teknisi'){ %>
+    <section class="op-action-board op-admin-only-actions">
+      <button class="op-action-tile primary" type="button" onclick="openModal('modalValidasiOrder')"><i>🧾</i><span><b>Validasi Pelanggan</b><small>Cek data prospect tanpa mengubah status teknisi.</small></span></button>
+      <button class="op-action-tile success" type="button" onclick="openModal('modalAktifOrder')"><i>✅</i><span><b>Konfirmasi Pelanggan Aktif</b><small>Masukkan pelanggan ke menu Pelanggan Aktif.</small></span></button>
+    </section>
+    <% } %>
+
+    <div class="op-detail-grid">
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Data Pelanggan & Jadwal</div><div class="op-card-sub">Profile pelanggan dan jadwal pemasangan.</div></div></div>
+        <div class="op-card-body">
+          <div class="op-info-grid">
+            <div class="op-info-cell"><small>Kode Prospect</small><b><%= order.kode_prospect %></b></div>
+            <div class="op-info-cell"><small>Status Prospect</small><b><%= prospectStatusLabel(order.status) %></b></div>
+            <div class="op-info-cell"><small>No HP</small><b><%= order.no_hp || '-' %></b></div>
+            <div class="op-info-cell"><small>Area</small><b><%= order.area || '-' %></b></div>
+            <div class="op-info-cell"><small>Teknisi</small><b><%= order.teknisi_nama || order.assigned_to || '-' %><br><span class="tc-date"><%= order.teknisi_hp || '' %></span></b></div>
+            <div class="op-info-cell"><small>Jadwal</small><b><%= order.jadwal_pemasangan ? formatTgl(order.jadwal_pemasangan) : '-' %></b></div>
+            <div class="op-info-cell"><small>Paket</small><b><%= order.paket_layanan || '-' %><br><%= formatRupiah(order.harga_bulanan || 100000) %></b></div>
+            <div class="op-info-cell"><small>Status Order</small><b><%= orderStatusLabel(order.order_status) %></b></div>
+            <div class="op-info-cell full"><small>Alamat</small><p><%= order.alamat || '-' %></p></div>
+            <div class="op-info-cell full"><small>Catatan Sales</small><p><%= order.catatan_sales || '-' %></p></div>
+            <div class="op-info-cell full"><small>Catatan Admin</small><p><%= order.catatan_admin || '-' %></p></div>
+          </div>
+          <div class="op-media-links">
+            <% if(signed.foto_rumah){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_rumah %>">Foto Rumah</a><% } %>
+            <% if(signed.foto_ktp){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_ktp %>">KTP</a><% } %>
+            <% if(signed.foto_patokan){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_patokan %>">Patokan</a><% } %>
+          </div>
+        </div>
+      </section>
+
+      <aside class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Ringkasan Teknis</div><div class="op-card-sub">Data utama hasil pemasangan dari teknisi.</div></div></div>
+        <div class="op-card-body op-action-stack">
+          <div class="op-info-cell"><small>FAT/ODP</small><b><%= order.fat_odp_name || '-' %></b></div>
+          <div class="op-info-cell"><small>Port</small><b><%= order.port || '-' %></b></div>
+          <div class="op-info-cell"><small>Jarak</small><b><%= order.jarak_meter ? formatMeters(order.jarak_meter) : '-' %></b></div>
+          <div class="op-info-cell"><small>SN ONT</small><b><%= order.sn_ont || '-' %></b></div>
+          <div class="op-info-cell"><small>Redaman</small><b><%= order.redaman || '-' %></b></div>
+          <div class="op-info-cell"><small>Panjang Kabel</small><b><%= order.panjang_kabel_meter ? formatMeters(order.panjang_kabel_meter) : '-' %></b></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="op-section-grid">
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">FAT/ODP Terdekat</div><div class="op-card-sub">Hanya menampilkan radius maksimal <%= fatOdpMaxDistance || 200 %> meter. Jika kosong, teknisi isi manual.</div></div></div>
+        <div class="tscroll op-desktop-table"><table class="tbl"><thead><tr><th>Nama</th><th>Tipe</th><th>Port</th><th>Status</th><th>Jarak</th></tr></thead><tbody><% nearest.forEach(n=>{ %><tr><td><b><%= n.nama %></b><div class="tc-date"><%= n.area || '-' %></div></td><td><%= n.tipe %></td><td><%= n.ports_available ?? '-' %> / <%= n.total_ports ?? '-' %><br><span class="tc-date">Terpakai: <%= n.ports_used ?? '-' %></span></td><td><span class="badge <%= n.status_port==='penuh'?'badge-pending':(n.status_port==='rusak'?'badge-batal':'badge-selesai') %>"><%= n.status_port || 'aktif' %></span></td><td><b><%= n.distance_label %></b></td></tr><% }) %><% if(!nearest.length){ %><tr><td colspan="5" class="op-empty">Tidak ada FAT/ODP dalam radius <%= fatOdpMaxDistance || 200 %> meter.</td></tr><% } %></tbody></table></div>
+        <div class="op-card-body op-mobile-list"><% nearest.forEach(n=>{ %><article class="op-item"><div class="op-item-top"><div><h3><%= n.nama %></h3><p><%= n.tipe %> • <%= n.area || '-' %></p></div><b><%= n.distance_label %></b></div><div class="op-kpi-line"><span>Port <%= n.ports_available ?? '-' %>/<%= n.total_ports ?? '-' %></span><span><%= n.status_port || 'aktif' %></span></div></article><% }) %><% if(!nearest.length){ %><div class="op-empty">Tidak ada FAT/ODP dalam radius <%= fatOdpMaxDistance || 200 %> meter.</div><% } %></div>
+      </section>
+
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Bukti Foto Teknisi</div><div class="op-card-sub">Lampiran hasil pemasangan.</div></div></div>
+        <div class="op-card-body">
+          <div class="op-media-links">
+            <% if(signed.foto_ont){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_ont %>">Foto ONT</a><% } %>
+            <% if(signed.foto_redaman){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_redaman %>">Foto Redaman</a><% } %>
+            <% if(signed.foto_speedtest){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_speedtest %>">Foto Speedtest</a><% } %>
+            <% if(signed.foto_instalasi){ %><a class="btn-ghost" target="_blank" href="<%= signed.foto_instalasi %>">Foto Instalasi</a><% } %>
+          </div>
+          <% if(!signed.foto_ont && !signed.foto_redaman && !signed.foto_speedtest && !signed.foto_instalasi){ %><div class="op-empty">Belum ada foto hasil pemasangan.</div><% } %>
+        </div>
+      </section>
+    </div>
+
+    <section class="op-card" style="margin-top:16px">
+      <div class="op-card-head"><div><div class="op-card-title">Timeline Pemasangan</div><div class="op-card-sub">Riwayat update status dari teknisi/admin.</div></div></div>
+      <div class="op-card-body op-timeline">
+        <% logs.forEach(l=>{ %><div class="op-time-row"><small><%= formatTgl(l.created_at) %></small><div><b><%= l.action %> <%= l.status_baru ? '• '+orderStatusLabel(l.status_baru) : '' %></b><p>Oleh: <%= l.changed_by || '-' %><br><%= l.catatan || '-' %></p></div></div><% }) %>
+        <% if(!logs.length){ %><div class="op-empty">Belum ada timeline.</div><% } %>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modalValidasiOrder" onclick="if(event.target===this)closeModal('modalValidasiOrder')"><div class="modal-card"><div class="modal-head"><div><div class="modal-title">Validasi Pelanggan</div><div class="modal-sub">Validasi data pelanggan. Status teknisi/order tidak diubah.</div></div><button class="modal-close" onclick="closeModal('modalValidasiOrder')">✕</button></div><form action="/admin/pemasangan/<%= order.order_id %>/validasi" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="op-page-note">Pastikan nama, nomor HP, alamat, foto, dan koordinat sudah benar. Kalau order sudah berjalan, status prospect tidak akan dimundurkan.</div><div class="fg"><label>Catatan validasi <span style="color:var(--text-3);font-weight:600">opsional</span></label><textarea name="catatan_validasi" placeholder="Contoh: data pelanggan sudah dicek dan valid."></textarea></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalValidasiOrder')">Batal</button><button class="btn-primary">Validasi Pelanggan</button></div></form></div></div>
+
+<div class="modal-backdrop" id="modalAktifOrder" onclick="if(event.target===this)closeModal('modalAktifOrder')"><div class="modal-card"><div class="modal-head"><div><div class="modal-title">Konfirmasi Pelanggan Aktif</div><div class="modal-sub">Setelah dikonfirmasi, data masuk ke menu Pelanggan Aktif.</div></div><button class="modal-close" onclick="closeModal('modalAktifOrder')">✕</button></div><form action="/admin/calon-pelanggan/<%= order.prospect_id %>/aktivasi" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="op-page-note">ID internal permanen pelanggan akan memakai <b><%= order.kode_prospect %></b>. ID resmi Starlite boleh dikosongkan dulu dan diisi belakangan.</div><div class="fg"><label>ID Resmi Starlite <span style="color:var(--text-3);font-weight:600">opsional</span></label><input name="id_pelanggan_starlite" value="<%= order.id_pelanggan_starlite || '' %>" placeholder="STL-xxxxxx / kosongkan dulu"></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalAktifOrder')">Batal</button><button class="btn-primary" style="background:var(--green)!important">Konfirmasi Aktif</button></div></form></div></div>
+</body></html>

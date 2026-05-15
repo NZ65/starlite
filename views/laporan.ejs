@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Starlite Admin — Report Center</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#082f63">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <%- include('_style') %>
+    <style>
+        :root{--report-blue:#2354e6;--report-soft:#f4f7ff;--report-line:#e5ebf7;--report-green:#10b981;--report-red:#ef4444;--report-orange:#f97316;--report-purple:#7c3aed;}
+        .report-wrap{display:grid;gap:16px;}
+        .report-hero{position:relative;overflow:hidden;border-radius:24px;padding:22px;background:linear-gradient(135deg,#082f63 0%,#2354e6 55%,#7c3aed 100%);color:#fff;box-shadow:0 18px 42px rgba(12,37,86,.18);}
+        .report-hero:before{content:"";position:absolute;inset:-90px -40px auto auto;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12);animation:floatGlow 7s ease-in-out infinite;}
+        .report-hero:after{content:"";position:absolute;left:-60px;bottom:-110px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);}
+        @keyframes floatGlow{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-20px,18px,0) scale(1.06)}}
+        .hero-inner{position:relative;z-index:1;display:flex;justify-content:space-between;gap:18px;align-items:flex-start;}
+        .hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.15);font-size:.72rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
+        .hero-title{font-size:1.65rem;font-weight:900;margin:12px 0 5px;letter-spacing:-.04em;}
+        .hero-sub{font-size:.86rem;line-height:1.55;color:rgba(255,255,255,.78);max-width:650px;}
+        .hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:190px;}
+        .period-pill{padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:.78rem;font-weight:800;white-space:nowrap;}
+        .hero-mrr{font-size:1.1rem;font-weight:900;}
+        .hero-mrr small{display:block;font-size:.65rem;font-weight:700;color:rgba(255,255,255,.72);margin-bottom:3px;}
+
+        .filter-card{border-radius:18px;padding:12px;background:var(--white);border:1px solid var(--border);box-shadow:0 10px 28px rgba(15,23,42,.04);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .period-btn{padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:.75rem;font-weight:800;color:var(--text-2);text-decoration:none;transition:.15s;}
+        .period-btn:hover{border-color:var(--blue-400);color:var(--blue-600);}
+        .period-btn.on{background:var(--blue-600);border-color:var(--blue-600);color:white;box-shadow:0 8px 18px rgba(35,84,230,.22);}
+        .custom-filter{margin-left:auto;display:flex;gap:7px;align-items:center;}
+        .mini-input{height:36px;border-radius:12px;border:1px solid var(--border);background:var(--bg);padding:0 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.76rem;font-weight:700;color:var(--text-1);outline:none;}
+        .mini-input:focus{border-color:var(--blue-400);background:var(--white);}
+        .mini-submit{height:36px;border:0;border-radius:12px;background:var(--blue-600);color:#fff;font-size:.75rem;font-weight:900;padding:0 12px;cursor:pointer;}
+
+        .metric-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+        .metric-card{position:relative;overflow:hidden;border-radius:18px;padding:14px 14px 13px;background:var(--white);border:1px solid var(--border);box-shadow:0 10px 26px rgba(15,23,42,.04);min-height:96px;}
+        .metric-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc,#2354e6);}
+        .metric-label{font-size:.65rem;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:var(--text-3);padding-left:2px;}
+        .metric-value{font-size:1.32rem;font-weight:900;color:var(--text-1);letter-spacing:-.04em;margin-top:8px;line-height:1;}
+        .metric-sub{font-size:.68rem;color:var(--text-3);font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .metric-icon{position:absolute;right:11px;top:11px;width:30px;height:30px;border-radius:11px;background:color-mix(in srgb,var(--acc,#2354e6) 12%, transparent);display:flex;align-items:center;justify-content:center;font-size:.92rem;}
+
+        .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 -2px;}
+        .section-title{font-size:.95rem;font-weight:900;color:var(--text-1);letter-spacing:-.02em;}
+        .section-sub{font-size:.72rem;color:var(--text-3);font-weight:700;margin-top:3px;}
+        .report-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;}
+        .report-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--border);background:var(--white);border-radius:20px;padding:15px;box-shadow:0 10px 28px rgba(15,23,42,.04);text-decoration:none;color:inherit;cursor:pointer;transition:.15s;min-height:150px;}
+        .report-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc,#2354e6) 45%, var(--border));box-shadow:0 18px 34px rgba(15,23,42,.08);}
+        .report-card.on{border-color:var(--acc,#2354e6);box-shadow:0 18px 34px color-mix(in srgb,var(--acc,#2354e6) 14%, transparent);}
+        .report-icon{width:42px;height:42px;border-radius:16px;background:color-mix(in srgb,var(--acc,#2354e6) 12%, transparent);color:var(--acc,#2354e6);display:flex;align-items:center;justify-content:center;font-size:1.15rem;}
+        .report-name{font-size:.9rem;font-weight:900;color:var(--text-1);letter-spacing:-.02em;}
+        .report-info{font-size:.72rem;color:var(--text-3);font-weight:700;line-height:1.45;flex:1;}
+        .report-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.7rem;font-weight:900;color:var(--text-2);}
+        .count-badge{padding:5px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc,#2354e6) 12%, transparent);color:var(--acc,#2354e6);}
+
+        .detail-shell{display:none;border-radius:22px;border:1px solid var(--border);background:var(--white);box-shadow:0 12px 30px rgba(15,23,42,.05);overflow:hidden;}
+        .detail-shell.show{display:block;animation:softIn .2s ease both;}
+        @keyframes softIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+        .detail-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(248,250,252,.95),rgba(255,255,255,.95));}
+        .detail-title{font-size:.98rem;font-weight:900;color:var(--text-1);}
+        .detail-sub{font-size:.72rem;color:var(--text-3);font-weight:700;margin-top:2px;}
+        .detail-body{padding:16px;}
+        .two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;}
+        .three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+        .mini-panel{border:1px solid var(--border);border-radius:18px;background:var(--bg);padding:13px;}
+        .mini-panel-title{font-size:.76rem;font-weight:900;color:var(--text-2);margin-bottom:10px;}
+        .status-list{display:grid;gap:8px;}
+        .status-row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:10px 11px;}
+        .status-label{font-size:.76rem;font-weight:800;color:var(--text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .status-num{font-size:.78rem;font-weight:900;color:var(--blue-600);}
+        .compact-table{width:100%;border-collapse:separate;border-spacing:0 8px;}
+        .compact-table th{font-size:.64rem;text-transform:uppercase;letter-spacing:.6px;color:var(--text-3);text-align:left;padding:0 9px;}
+        .compact-table td{background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:9px;font-size:.74rem;font-weight:700;color:var(--text-2);}
+        .compact-table td:first-child{border-left:1px solid var(--border);border-radius:13px 0 0 13px;color:var(--text-1);font-weight:900;}
+        .compact-table td:last-child{border-right:1px solid var(--border);border-radius:0 13px 13px 0;}
+        .chart-panel{height:240px;position:relative;}
+        .finance-card{border-radius:18px;padding:16px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #dbeafe;}
+        .finance-value{font-size:1.75rem;font-weight:950;letter-spacing:-.05em;color:#0f172a;margin:8px 0 5px;}
+        .finance-note{font-size:.76rem;font-weight:700;color:#475569;line-height:1.55;}
+        .export-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+        .export-tile{display:flex;align-items:center;gap:10px;padding:13px;border-radius:16px;background:var(--bg);border:1px solid var(--border);text-decoration:none;color:var(--text-1);font-size:.78rem;font-weight:900;}
+        .export-tile:hover{border-color:var(--blue-400);background:var(--white);}
+        .alert-list{display:grid;gap:9px;}
+        .alert-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:var(--white);border:1px solid var(--border);text-decoration:none;color:inherit;}
+        .alert-dot{width:10px;height:10px;border-radius:50%;background:var(--blue-500);flex-shrink:0;}
+        .alert-dot.high{background:var(--red);box-shadow:0 0 0 4px rgba(239,68,68,.1)}.alert-dot.medium{background:var(--orange);box-shadow:0 0 0 4px rgba(249,115,22,.1)}.alert-dot.low{background:var(--green);box-shadow:0 0 0 4px rgba(16,185,129,.1)}
+        .alert-title{font-size:.78rem;font-weight:900;color:var(--text-1);}.alert-sub{font-size:.68rem;font-weight:700;color:var(--text-3);margin-top:2px;}
+        .empty-mini{padding:18px;text-align:center;color:var(--text-3);font-size:.78rem;font-weight:800;}
+
+        .dark .filter-card,.dark .metric-card,.dark .report-card,.dark .detail-shell{background:#0f172a;border-color:#1e293b;}.dark .mini-panel,.dark .compact-table td,.dark .export-tile{background:#111c2e;border-color:#1f2d44;}.dark .status-row,.dark .alert-item{background:#0f172a;border-color:#1e293b;}.dark .finance-card{background:linear-gradient(135deg,#10213f,#251b4b);border-color:#1d3b71}.dark .finance-value{color:#f8fafc}
+        @media(max-width:1180px){.metric-grid{grid-template-columns:repeat(3,1fr)}.report-card-grid{grid-template-columns:repeat(3,1fr)}.export-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:920px){.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr 1fr}.report-card-grid{grid-template-columns:repeat(2,1fr)}.custom-filter{width:100%;margin-left:0}.mini-input{flex:1;min-width:0}}
+        @media(max-width:660px){.content{padding-top:12px}.hero-inner{display:block}.hero-title{font-size:1.28rem;margin-top:10px}.hero-sub{font-size:.76rem}.hero-right{align-items:flex-start;margin-top:14px}.report-hero{border-radius:20px;padding:17px}.filter-card{padding:10px;gap:7px}.period-btn{padding:7px 9px;font-size:.68rem}.metric-grid{grid-template-columns:repeat(2,1fr);gap:9px}.metric-card{min-height:82px;border-radius:16px;padding:12px}.metric-value{font-size:1.1rem}.metric-icon{width:26px;height:26px;font-size:.82rem}.report-card-grid{grid-template-columns:repeat(2,1fr);gap:9px}.report-card{min-height:126px;border-radius:17px;padding:12px}.report-icon{width:36px;height:36px;border-radius:14px}.report-name{font-size:.8rem}.report-info{font-size:.65rem}.detail-head{padding:13px}.detail-body{padding:12px}.three-col{grid-template-columns:1fr}.compact-table thead{display:none}.compact-table,.compact-table tbody,.compact-table tr,.compact-table td{display:block;width:100%}.compact-table tr{margin-bottom:8px}.compact-table td{border:1px solid var(--border)!important;border-radius:0!important;padding:7px 9px}.compact-table td:first-child{border-radius:13px 13px 0 0!important}.compact-table td:last-child{border-radius:0 0 13px 13px!important}.export-grid{grid-template-columns:1fr}.chart-panel{height:210px}.finance-value{font-size:1.35rem}}
+    </style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'laporan', adminRole, adminNama }) %>
+
+<div class="main">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <button class="ham-btn" onclick="toggleSb()">☰</button>
+            <nav class="top-left">
+                <a href="/admin" class="top-link">🎫 Dashboard</a>
+                <a href="/admin/pelanggan" class="top-link">👥 Pelanggan</a>
+                <a href="/admin/laporan" class="top-link on">📊 Laporan</a>
+            </nav>
+        </div>
+        <div style="font-size:.85rem;font-weight:800;white-space:nowrap;">Report Center</div>
+        <div class="top-right">
+            <div class="top-theme">
+                <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+                <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+            </div>
+            <a href="/admin/laporan/pemasangan/export-excel" class="btn-add" style="background:#0f766e;">Export</a>
+        </div>
+    </div>
+
+    <div class="content report-wrap">
+        <% const n = v => parseFloat(v || 0); const pct = (a,b) => n(b) ? Math.round(n(a)/n(b)*100) : 0; %>
+        <% if(typeof pesan !== 'undefined' && pesan){ %><div style="padding:11px 14px;border-radius:14px;background:#ecfdf5;border:1px solid #bbf7d0;color:#047857;font-size:.78rem;font-weight:800;">✅ <%= pesan %></div><% } %>
+        <% if(typeof error !== 'undefined' && error){ %><div style="padding:11px 14px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:.78rem;font-weight:800;">⚠️ <%= error %></div><% } %>
+        <section class="report-hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="hero-kicker">📊 Starlite Report Center</div>
+                    <div class="hero-title">Laporan rapi, ringan, dan mudah dibaca.</div>
+                    <div class="hero-sub">Pantau pelanggan, prospect, order, teknisi, warehouse, gangguan, dan estimasi pendapatan dari satu halaman yang bersih.</div>
+                </div>
+                <div class="hero-right">
+                    <div class="period-pill">Periode: <%= rangeLabel %></div>
+                    <div class="hero-mrr"><small>Estimasi pendapatan aktif</small><%= formatRupiah ? formatRupiah(main.estimasi_mrr || 0) : ('Rp ' + Number(main.estimasi_mrr||0).toLocaleString('id-ID')) %></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="filter-card">
+            <a class="period-btn <%= period==='today'?'on':'' %>" href="/admin/laporan?period=today">Hari Ini</a>
+            <a class="period-btn <%= period==='7d'?'on':'' %>" href="/admin/laporan?period=7d">7 Hari</a>
+            <a class="period-btn <%= period==='month'?'on':'' %>" href="/admin/laporan?period=month">Bulan Ini</a>
+            <a class="period-btn <%= period==='last_month'?'on':'' %>" href="/admin/laporan?period=last_month">Bulan Lalu</a>
+            <form class="custom-filter" action="/admin/laporan" method="GET">
+                <input type="hidden" name="period" value="custom">
+                <input class="mini-input" type="date" name="from" value="<%= from %>">
+                <input class="mini-input" type="date" name="to" value="<%= to %>">
+                <button class="mini-submit" type="submit">Terapkan</button>
+            </form>
+        </div>
+
+        <div class="metric-grid">
+            <div class="metric-card" style="--acc:#2354e6"><div class="metric-icon">👥</div><div class="metric-label">Pelanggan Aktif</div><div class="metric-value"><%= main.pelanggan_aktif || 0 %></div><div class="metric-sub"><%= main.pelanggan_baru || 0 %> baru periode ini</div></div>
+            <div class="metric-card" style="--acc:#7c3aed"><div class="metric-icon">🧲</div><div class="metric-label">Prospect</div><div class="metric-value"><%= main.prospect_masuk || 0 %></div><div class="metric-sub"><%= pct(main.prospect_aktif, main.prospect_masuk) %>% jadi aktif</div></div>
+            <div class="metric-card" style="--acc:#10b981"><div class="metric-icon">🧰</div><div class="metric-label">Order Selesai</div><div class="metric-value"><%= main.order_selesai || 0 %></div><div class="metric-sub"><%= main.order_aktif || 0 %> order aktif</div></div>
+            <div class="metric-card" style="--acc:#f97316"><div class="metric-icon">⚠️</div><div class="metric-label">Gangguan Aktif</div><div class="metric-value"><%= main.gangguan_aktif || 0 %></div><div class="metric-sub"><%= main.gangguan_sla || 0 %> lewat SLA</div></div>
+            <div class="metric-card" style="--acc:#0f766e"><div class="metric-icon">📦</div><div class="metric-label">ONT Gudang</div><div class="metric-value"><%= main.ont_gudang || 0 %></div><div class="metric-sub"><%= main.ont_teknisi || 0 %> dibawa teknisi</div></div>
+            <div class="metric-card" style="--acc:#ef4444"><div class="metric-icon">🔔</div><div class="metric-label">Stok Menipis</div><div class="metric-value"><%= main.stok_menipis || 0 %></div><div class="metric-sub">Perlu perhatian warehouse</div></div>
+        </div>
+
+        <div class="section-head">
+            <div><div class="section-title">Pilih laporan</div><div class="section-sub">Halaman depan tetap lega. Detail hanya muncul saat kotaknya dipilih.</div></div>
+        </div>
+
+        <div class="report-card-grid" id="reportCards">
+            <button class="report-card on" type="button" data-report="overview" onclick="showReport('overview')" style="--acc:#2354e6"><div class="report-icon">📈</div><div class="report-name">Ringkasan</div><div class="report-info">Grafik utama dan prioritas operasional.</div><div class="report-foot"><span>Overview</span><span class="count-badge">Live</span></div></button>
+            <button class="report-card" type="button" data-report="pelanggan" onclick="showReport('pelanggan')" style="--acc:#0f766e"><div class="report-icon">👥</div><div class="report-name">Pelanggan</div><div class="report-info">Aktif, suspend, nonaktif, dan data belum rapi.</div><div class="report-foot"><span>Data customer</span><span class="count-badge"><%= main.pelanggan_aktif || 0 %></span></div></button>
+            <button class="report-card" type="button" data-report="prospect" onclick="showReport('prospect')" style="--acc:#7c3aed"><div class="report-icon">🧲</div><div class="report-name">Prospect</div><div class="report-info">Calon pelanggan, validasi, order, dan konversi.</div><div class="report-foot"><span>Sales funnel</span><span class="count-badge"><%= main.prospect_masuk || 0 %></span></div></button>
+            <button class="report-card" type="button" data-report="order" onclick="showReport('order')" style="--acc:#2563eb"><div class="report-icon">🧰</div><div class="report-name">Order</div><div class="report-info">Pemasangan, kendala, dan siap aktivasi.</div><div class="report-foot"><span>Pemasangan</span><span class="count-badge"><%= main.order_aktif || 0 %></span></div></button>
+            <button class="report-card" type="button" data-report="teknisi" onclick="showReport('teknisi')" style="--acc:#f97316"><div class="report-icon">🛠️</div><div class="report-name">Teknisi</div><div class="report-info">Performa lapangan dan material teknisi.</div><div class="report-foot"><span>Field team</span><span class="count-badge"><%= techPerf.length %></span></div></button>
+            <button class="report-card" type="button" data-report="warehouse" onclick="showReport('warehouse')" style="--acc:#0f766e"><div class="report-icon">📦</div><div class="report-name">Warehouse</div><div class="report-info">Stok, ONT, material, dan barang menipis.</div><div class="report-foot"><span>Inventory</span><span class="count-badge"><%= main.stok_menipis || 0 %></span></div></button>
+            <button class="report-card" type="button" data-report="gangguan" onclick="showReport('gangguan')" style="--acc:#ef4444"><div class="report-icon">📣</div><div class="report-name">Gangguan</div><div class="report-info">Tiket, SLA, kategori, dan status open.</div><div class="report-foot"><span>Support</span><span class="count-badge"><%= main.gangguan_aktif || 0 %></span></div></button>
+            <button class="report-card" type="button" data-report="export" onclick="showReport('export')" style="--acc:#111827"><div class="report-icon">⬇️</div><div class="report-name">Export</div><div class="report-info">Download data penting untuk arsip atau analisa.</div><div class="report-foot"><span>Excel / CSV</span><span class="count-badge">File</span></div></button>
+        </div>
+
+        <section class="detail-shell show" id="report-overview">
+            <div class="detail-head"><div><div class="detail-title">Ringkasan utama</div><div class="detail-sub">Grafik dibuat ringan supaya halaman tidak terasa penuh.</div></div></div>
+            <div class="detail-body two-col">
+                <div class="mini-panel"><div class="mini-panel-title">Pertumbuhan Prospect → Pelanggan</div><div class="chart-panel"><canvas id="growthChart"></canvas></div></div>
+                <div class="mini-panel"><div class="mini-panel-title">Order & Gangguan 7 Hari</div><div class="chart-panel"><canvas id="opsChart"></canvas></div></div>
+                <div class="mini-panel" style="grid-column:1/-1"><div class="mini-panel-title">Prioritas Hari Ini</div>
+                    <% if(!urgentItems.length){ %><div class="empty-mini">Belum ada prioritas mendesak.</div><% } else { %>
+                    <div class="alert-list"><% urgentItems.forEach(a=>{ %><a class="alert-item" href="<%= a.url %>"><span class="alert-dot <%= a.urgency %>"></span><span style="min-width:0"><div class="alert-title"><%= a.title %></div><div class="alert-sub"><%= a.subtitle || '-' %></div></span></a><% }) %></div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-pelanggan">
+            <div class="detail-head"><div><div class="detail-title">Laporan Pelanggan</div><div class="detail-sub">Fokus ke kondisi pelanggan aktif dan data yang perlu dirapikan.</div></div></div>
+            <div class="detail-body three-col">
+                <div class="finance-card"><div class="metric-label">Pelanggan aktif</div><div class="finance-value"><%= main.pelanggan_aktif || 0 %></div><div class="finance-note"><%= main.pelanggan_tanpa_id || 0 %> pelanggan aktif belum punya ID resmi Starlite.</div></div>
+                <div class="finance-card"><div class="metric-label">Pelanggan baru periode ini</div><div class="finance-value"><%= main.pelanggan_baru || 0 %></div><div class="finance-note">Dipakai untuk memantau pertumbuhan pelanggan.</div></div>
+                <div class="mini-panel"><div class="mini-panel-title">Status Pelanggan</div><div class="status-list"><% customerStatus.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.label %></span><span class="status-num"><%= r.total %></span></div><% }) %></div></div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-prospect">
+            <div class="detail-head"><div><div class="detail-title">Laporan Prospect</div><div class="detail-sub">Melihat kualitas funnel dari calon pelanggan sampai aktif.</div></div></div>
+            <div class="detail-body two-col">
+                <div class="finance-card"><div class="metric-label">Konversi periode ini</div><div class="finance-value"><%= pct(main.prospect_aktif, main.prospect_masuk) %>%</div><div class="finance-note"><%= main.prospect_aktif || 0 %> aktif dari <%= main.prospect_masuk || 0 %> prospect masuk.</div></div>
+                <div class="mini-panel"><div class="mini-panel-title">Status Prospect</div><div class="status-list"><% prospectStatus.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.label %></span><span class="status-num"><%= r.total %></span></div><% }) %></div></div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-order">
+            <div class="detail-head"><div><div class="detail-title">Laporan Order Pemasangan</div><div class="detail-sub">Pantau alur WO, order aktif, dan pemasangan selesai.</div></div></div>
+            <div class="detail-body two-col">
+                <div class="finance-card"><div class="metric-label">Order aktif</div><div class="finance-value"><%= main.order_aktif || 0 %></div><div class="finance-note"><%= main.order_selesai || 0 %> order selesai di periode <%= rangeLabel %>.</div></div>
+                <div class="mini-panel"><div class="mini-panel-title">Status Order</div><div class="status-list"><% orderStatus.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.label %></span><span class="status-num"><%= r.total %></span></div><% }) %></div></div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-teknisi">
+            <div class="detail-head"><div><div class="detail-title">Laporan Teknisi</div><div class="detail-sub">Ringkas, cukup untuk evaluasi lapangan tanpa terasa menekan teknisi.</div></div></div>
+            <div class="detail-body">
+                <% if(!techPerf.length){ %><div class="empty-mini">Belum ada data teknisi.</div><% } else { %>
+                <table class="compact-table"><thead><tr><th>Teknisi</th><th>Order</th><th>Selesai</th><th>Kendala</th><th>Tiket Aktif</th><th>ONT</th><th>Material</th></tr></thead><tbody>
+                    <% techPerf.forEach(t=>{ %><tr><td><%= t.nama || t.username %><br><span style="font-size:.66rem;color:var(--text-3);font-weight:700;">@<%= t.username %></span></td><td><%= t.order_total %></td><td><%= t.order_selesai %></td><td><%= t.order_kendala %></td><td><%= t.tiket_aktif %></td><td><%= t.ont_dibawa %></td><td><%= Number(t.material_keluar||0).toLocaleString('id-ID') %></td></tr><% }) %>
+                </tbody></table><% } %>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-warehouse">
+            <div class="detail-head"><div><div class="detail-title">Laporan Warehouse</div><div class="detail-sub">Stok penting dan pemberitahuan stok menipis.</div></div><a href="/admin/warehouse" class="btn-ghost">Buka Warehouse</a></div>
+            <div class="detail-body two-col">
+                <div class="three-col" style="grid-column:1/-1">
+                    <div class="finance-card"><div class="metric-label">Total item aktif</div><div class="finance-value"><%= warehouseSummary.total_item || 0 %></div><div class="finance-note">Barang dan material aktif.</div></div>
+                    <div class="finance-card"><div class="metric-label">ONT</div><div class="finance-value"><%= main.ont_gudang || 0 %></div><div class="finance-note"><%= main.ont_teknisi || 0 %> ONT sedang dibawa teknisi.</div></div>
+                    <div class="finance-card"><div class="metric-label">Stok menipis</div><div class="finance-value"><%= main.stok_menipis || 0 %></div><div class="finance-note">Butuh restock / perhatian.</div></div>
+                </div>
+                <div class="mini-panel" style="grid-column:1/-1"><div class="mini-panel-title">Pemberitahuan Stok Menipis</div>
+                    <% if(!warehouseLow.length){ %><div class="empty-mini">Aman. Belum ada stok di bawah minimum.</div><% } else { %><div class="status-list"><% warehouseLow.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.nama_barang %><br><small style="color:var(--text-3);font-weight:700;"><%= r.kategori || '-' %></small></span><span class="status-num"><%= r.stok %> / <%= r.minimum_stok %> <%= r.satuan || '' %></span></div><% }) %></div><% } %>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-gangguan">
+            <div class="detail-head"><div><div class="detail-title">Laporan Gangguan</div><div class="detail-sub">Status tiket, SLA, dan kategori kendala pelanggan.</div></div></div>
+            <div class="detail-body two-col">
+                <div class="finance-card"><div class="metric-label">Gangguan aktif</div><div class="finance-value"><%= main.gangguan_aktif || 0 %></div><div class="finance-note"><%= main.gangguan_sla || 0 %> tiket sudah lewat SLA.</div></div>
+                <div class="mini-panel"><div class="mini-panel-title">Status Gangguan</div><div class="status-list"><% gangguanStatus.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.label %></span><span class="status-num"><%= r.total %></span></div><% }) %></div></div>
+                <div class="mini-panel" style="grid-column:1/-1"><div class="mini-panel-title">Kategori Gangguan Periode Ini</div><div class="status-list"><% gangguanKategori.forEach(r=>{ %><div class="status-row"><span class="status-label"><%= r.label %></span><span class="status-num"><%= r.total %></span></div><% }) %><% if(!gangguanKategori.length){ %><div class="empty-mini">Belum ada gangguan pada periode ini.</div><% } %></div></div>
+            </div>
+        </section>
+
+        <section class="detail-shell" id="report-export">
+            <div class="detail-head"><div><div class="detail-title">Export Data</div><div class="detail-sub">Tombol dipisah supaya halaman depan tetap bersih.</div></div></div>
+            <div class="detail-body">
+                <div class="export-grid">
+                    <a class="export-tile" href="/admin/laporan/export-pdf">📄 Laporan PDF</a>
+                    <a class="export-tile" href="/admin/laporan/export-excel">📗 Excel Tiket</a>
+                    <a class="export-tile" href="/admin/laporan/pemasangan/export-excel">🧰 Excel Pemasangan</a>
+                    <a class="export-tile" href="/admin/export/tiket">⬇ CSV Tiket</a>
+                    <a class="export-tile" href="/admin/export/pelanggan">⬇ CSV Pelanggan</a>
+                    <a class="export-tile" href="/admin/warehouse/export">📦 Excel Warehouse</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+    function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');document.body.classList.toggle('no-scroll',document.getElementById('sb').classList.contains('open'));}
+    function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('show');document.body.classList.remove('no-scroll');}
+    function setTheme(t){
+        document.getElementById('body-root').classList.toggle('dark',t==='dark');
+        document.getElementById('btnLight').classList.toggle('on',t==='light');
+        document.getElementById('btnDark').classList.toggle('on',t==='dark');
+        localStorage.setItem('starlite-theme',t);
+        buildCharts();
+    }
+    (function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark');})();
+    function showReport(name){
+        document.querySelectorAll('.detail-shell').forEach(el=>el.classList.remove('show'));
+        const target = document.getElementById('report-'+name);
+        if(target) target.classList.add('show');
+        document.querySelectorAll('.report-card').forEach(el=>el.classList.toggle('on', el.dataset.report===name));
+        if(window.innerWidth < 760 && target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    const trendData = <%- trendData %>;
+    const orderTrendData = <%- orderTrendData %>;
+    let charts={};
+    function isDark(){return document.getElementById('body-root').classList.contains('dark');}
+    function tickColor(){return isDark()?'#94a3b8':'#64748b';}
+    function gridColor(){return isDark()?'rgba(255,255,255,.06)':'rgba(15,23,42,.06)';}
+    function legendColor(){return isDark()?'#cbd5e1':'#475569';}
+    function buildCharts(){
+        Object.values(charts).forEach(c=>c.destroy()); charts={};
+        const growth = document.getElementById('growthChart');
+        const ops = document.getElementById('opsChart');
+        if(growth){charts.growth=new Chart(growth.getContext('2d'),{type:'line',data:{labels:trendData.map(r=>r.label),datasets:[{label:'Prospect',data:trendData.map(r=>parseInt(r.prospect||0)),borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.42,pointRadius:3},{label:'Pelanggan Aktif',data:trendData.map(r=>parseInt(r.pelanggan||0)),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.07)',fill:true,tension:.42,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:legendColor(),font:{size:11,family:'Plus Jakarta Sans'}}}},scales:{x:{ticks:{color:tickColor(),font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tickColor(),font:{size:10},stepSize:1},grid:{color:gridColor()}}}}});}
+        if(ops){charts.ops=new Chart(ops.getContext('2d'),{type:'bar',data:{labels:orderTrendData.map(r=>r.label),datasets:[{label:'Order Baru',data:orderTrendData.map(r=>parseInt(r.order_baru||0)),backgroundColor:'rgba(35,84,230,.14)',borderColor:'#2354e6',borderWidth:2,borderRadius:6},{label:'Selesai',data:orderTrendData.map(r=>parseInt(r.selesai||0)),backgroundColor:'rgba(16,185,129,.14)',borderColor:'#10b981',borderWidth:2,borderRadius:6},{label:'Gangguan',data:orderTrendData.map(r=>parseInt(r.gangguan||0)),backgroundColor:'rgba(239,68,68,.12)',borderColor:'#ef4444',borderWidth:2,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:legendColor(),font:{size:11,family:'Plus Jakarta Sans'}}}},scales:{x:{ticks:{color:tickColor(),font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tickColor(),font:{size:10},stepSize:1},grid:{color:gridColor()}}}}});}
+    }
+    window.addEventListener('load', buildCharts);
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

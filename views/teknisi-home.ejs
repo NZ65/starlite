@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Teknisi App • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <section class="field-hero tech-hero">
+    <div class="field-hero-top">
+      <div>
+        <div class="field-kicker">Teknisi App</div>
+        <h1>Halo, <%= adminNama || adminUser %> 👋</h1>
+        <p>Semangat bekerja hari ini. Utamakan keselamatan, kerapian instalasi, dan update status tepat waktu.</p>
+      </div>
+      <form method="POST" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="field-icon-btn logout-btn" title="Logout" aria-label="Logout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5v3H3v4h7v3z"></path><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3z"></path></svg>
+        </button>
+      </form>
+    </div>
+    <div class="field-hero-bubble one"></div>
+    <div class="field-hero-bubble two"></div>
+  </section>
+
+  <section class="field-stats">
+    <a href="/teknisi/orders" class="field-stat"><span><%= orderStats.aktif || 0 %></span><small>Order Aktif</small></a>
+    <a href="/teknisi/tickets" class="field-stat"><span><%= ticketStats.aktif || 0 %></span><small>Gangguan</small></a>
+    <a href="/teknisi/orders?status=SELESAI" class="field-stat"><span><%= orderStats.selesai_hari_ini || 0 %></span><small>Selesai Hari Ini</small></a>
+    <a href="/teknisi/material" class="field-stat"><span><%= materialStats.total || 0 %></span><small>Material Bulan Ini</small></a>
+  </section>
+
+  <section class="field-menu-grid">
+    <a class="field-menu tech-tone" href="/teknisi/orders"><b>🧰</b><span>Order Saya</span></a>
+    <a class="field-menu" href="/teknisi/tickets"><b>🎫</b><span>Gangguan Saya</span></a>
+    <a class="field-menu" href="/teknisi/maps"><b>🗺️</b><span>Maps Jaringan</span></a>
+    <a class="field-menu" href="/teknisi/material"><b>📦</b><span>Material</span></a>
+    <a class="field-menu" href="/teknisi/orders?status=SELESAI"><b>✅</b><span>Riwayat</span></a>
+    <a class="field-menu" href="/teknisi/profil"><b>👤</b><span>Profil</span></a>
+  </section>
+
+  <section class="field-panel">
+    <div class="field-panel-head">
+      <div><h2>Order Aktif</h2><p>Pekerjaan pemasangan yang perlu dikerjakan.</p></div>
+      <a href="/teknisi/orders">Lihat semua</a>
+    </div>
+    <div class="field-list">
+      <% if(!orders.length){ %><div class="field-empty">Belum ada order aktif. Santai dulu, tetap standby 💪</div><% } %>
+      <% orders.forEach(o => { %>
+        <article class="field-card-item">
+          <div class="field-card-main">
+            <div class="field-card-code"><%= o.kode_order %></div>
+            <h3><%= o.nama %></h3>
+            <p><%= o.no_hp || '-' %> • <%= o.area || 'Area belum diisi' %></p>
+            <p><%= o.alamat || '-' %></p>
+            <span class="field-badge"><%= orderStatusLabel(o.status) %></span>
+          </div>
+          <div class="field-card-actions">
+            <% if(o.maps_url){ %><a href="<%= o.maps_url %>" class="native-map-link" data-map-link data-url="<%= o.maps_url %>" data-lat="<%= o.latitude || '' %>" data-lng="<%= o.longitude || '' %>" data-label="<%= o.nama %>">Maps</a><% } %>
+            <a href="/teknisi/orders/<%= o.id %>">Update</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="field-panel compact">
+    <div class="field-panel-head">
+      <div><h2>Gangguan Aktif</h2><p>Tiket yang di-assign ke kamu.</p></div>
+      <a href="/teknisi/tickets">Lihat</a>
+    </div>
+    <div class="mini-feed">
+      <% tickets.forEach(t => { %>
+        <a href="/teknisi/tickets/<%= t.id %>" class="mini-feed-row">
+          <span><%= t.kode_tiket || ('#'+t.id) %></span>
+          <b><%= t.nama || t.id_vryx || '-' %></b>
+          <small><%= t.prioritas %> • <%= t.status %></small>
+        </a>
+      <% }) %>
+      <% if(!tickets.length){ %><div class="field-empty">Tidak ada tiket gangguan aktif.</div><% } %>
+    </div>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a class="on" href="/teknisi/home"><span>🏠</span>Home</a>
+  <a href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

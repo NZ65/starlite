@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Starlite Admin — Warehouse</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<%- include('_style') %>
+<style>
+  .wh-hero{position:relative;display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:center;margin-bottom:18px;padding:24px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#082f63,#0f5aa6 58%,#38bdf8);color:white;box-shadow:0 22px 55px rgba(8,47,99,.18)}
+  .wh-hero:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 78% 15%,rgba(255,255,255,.26),transparent 34%),radial-gradient(circle at 8% 120%,rgba(125,211,252,.34),transparent 38%)}
+  .wh-hero>*{position:relative;z-index:1}.wh-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.19);font-size:.7rem;font-weight:900;margin-bottom:13px}.wh-kicker:before{content:'';width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 5px rgba(52,211,153,.15);animation:pulse 1.6s infinite}.wh-title{font-size:1.75rem;font-weight:900;letter-spacing:-.055em;line-height:1.08}.wh-sub{font-size:.86rem;color:rgba(255,255,255,.77);line-height:1.7;margin-top:10px;max-width:650px}.wh-visual{height:170px;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;overflow:hidden}.wh-box-stack{position:relative;width:160px;height:115px}.wh-box{position:absolute;width:86px;height:54px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);box-shadow:0 20px 40px rgba(0,0,0,.12);display:grid;place-items:center;font-size:1.5rem;animation:float 3s ease-in-out infinite}.wh-box:nth-child(1){left:4px;top:8px}.wh-box:nth-child(2){right:0;top:35px;animation-delay:.45s}.wh-box:nth-child(3){left:38px;bottom:2px;animation-delay:.9s}.wh-status-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.wh-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.17);font-size:.72rem;font-weight:900}
+  .wh-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.wh-kpi{position:relative;overflow:hidden;background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-height:112px}.wh-kpi:before{content:'';position:absolute;right:-32px;top:-38px;width:108px;height:108px;border-radius:50%;background:var(--kpi-bg,rgba(14,165,233,.12))}.wh-kpi span{display:block;font-size:.64rem;color:var(--text-3);font-weight:900;text-transform:uppercase;letter-spacing:.1em}.wh-kpi b{display:block;font-size:2rem;margin-top:8px;color:var(--text-1);letter-spacing:-.05em}.wh-kpi small{display:block;margin-top:5px;font-size:.7rem;color:var(--text-3);font-weight:750}.wh-kpi .wh-kpi-ico{position:absolute;right:16px;bottom:14px;font-size:1.45rem;opacity:.16}
+
+  .wh-ont-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;margin-bottom:18px}.ont-mini-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px}.ont-mini{border:1px solid var(--border);background:linear-gradient(180deg,var(--card),var(--blue-50));border-radius:18px;padding:12px}.ont-mini span{display:block;font-size:.62rem;color:var(--text-3);font-weight:900;text-transform:uppercase;letter-spacing:.08em}.ont-mini b{display:block;margin-top:5px;font-size:1.25rem;letter-spacing:-.04em}.ont-batch-list,.ont-sn-list{padding:0}.ont-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--border)}.ont-row:first-child{border-top:0}.ont-title{font-weight:950;letter-spacing:-.02em}.ont-meta{font-size:.7rem;color:var(--text-3);font-weight:750;line-height:1.5;margin-top:4px}.ont-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 9px;font-size:.63rem;font-weight:950;white-space:nowrap}.ont-status:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.ont-wh{background:#eff6ff;color:#1d4ed8}.ont-tech{background:#fff7ed;color:#c2410c}.ont-used{background:#ecfdf5;color:#047857}.ont-bad{background:#fff1f2;color:#be123c}.sn-tools{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.sn-counter{font-size:.72rem;font-weight:900;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--border);border-radius:999px;padding:7px 10px;display:inline-flex}.sn-preview{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:10px;font-size:.72rem;color:#64748b;font-weight:800;line-height:1.45}.dark .sn-preview{background:#0f2235;border-color:#24445f;color:#b6cce0}
+  .wh-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.wh-actions-six{grid-template-columns:repeat(3,minmax(0,1fr))}.wh-action{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--border);background:var(--card);border-radius:20px;padding:15px;box-shadow:var(--shadow);font-family:inherit;color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.wh-action:hover{transform:translateY(-2px);border-color:var(--blue-400);background:var(--blue-50)}.wh-action-ico{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue-50),var(--card));font-size:1.28rem;flex-shrink:0}.wh-action-title{font-weight:900;font-size:.86rem}.wh-action-sub{font-size:.7rem;color:var(--text-3);font-weight:750;line-height:1.35;margin-top:2px}
+  .wh-shell{display:grid;grid-template-columns:1fr;gap:18px}.wh-card{background:var(--card);border:1.5px solid var(--border);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.wh-card-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.wh-card-title{font-size:.98rem;font-weight:900;letter-spacing:-.03em}.wh-card-sub{font-size:.72rem;color:var(--text-3);font-weight:700;line-height:1.5;margin-top:3px}.wh-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wh-filter input,.wh-filter select{min-height:39px;padding:9px 12px;border:1.5px solid var(--border);border-radius:11px;background:var(--bg);font-family:inherit;color:var(--text-1);outline:0}.wh-filter input:focus,.wh-filter select:focus{border-color:var(--blue-400);background:var(--card)}
+  .wh-table .tbl th{background:linear-gradient(180deg,var(--bg),var(--blue-50));}.wh-item-name{display:flex;gap:10px;align-items:center}.wh-item-icon{width:38px;height:38px;border-radius:14px;background:var(--blue-50);display:grid;place-items:center;flex-shrink:0}.wh-item-title{font-weight:900}.wh-item-sub{font-size:.68rem;color:var(--text-3);font-weight:700;margin-top:2px}.stock-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 10px;font-size:.7rem;font-weight:900}.stock-chip:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.stock-ok{background:#ecfdf5;color:#047857}.stock-low{background:#fff1f2;color:#be123c}.stock-num{font-family:'JetBrains Mono',monospace;font-weight:900}.move-in{color:#047857;font-weight:900}.move-out{color:#be123c;font-weight:900}.move-adjust{color:var(--blue-700);font-weight:900}.ref-link{color:var(--blue-700);font-weight:900;text-decoration:none}.ref-link:hover{text-decoration:underline}.doc-links{display:flex;gap:5px;flex-wrap:wrap}.doc-chip{display:inline-flex;align-items:center;gap:4px;text-decoration:none;background:var(--blue-50);border:1px solid var(--border);border-radius:999px;padding:4px 8px;font-size:.65rem;font-weight:900;color:var(--blue-700)}.file-hint{font-size:.68rem;color:var(--text-3);margin-top:5px;font-weight:700}.form-note{font-size:.74rem;color:var(--text-3);line-height:1.6;margin-bottom:14px;background:var(--blue-50);border:1px dashed var(--blue-100);border-radius:14px;padding:11px 12px}.modal-card.modal-wide{width:min(940px,100%)}.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.modal-section{margin-bottom:18px}.modal-section-title{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.78rem;font-weight:900;color:var(--blue-800);text-transform:uppercase;letter-spacing:.08em}.modal-section-title:after{content:'';height:1px;background:var(--border);flex:1}.wh-mobile-list{display:none}.wh-mobile-card{border-bottom:1px solid var(--border);padding:15px 17px}.wh-mobile-card:last-child{border-bottom:0}.wh-mobile-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.wh-mobile-title{font-weight:900;line-height:1.35}.wh-mobile-meta{font-size:.72rem;color:var(--text-3);font-weight:750;line-height:1.55;margin-top:5px}.wh-mobile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wh-compact-ref{font-size:.72rem;color:var(--text-3);font-weight:750;line-height:1.55}.wh-sticky-actions{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),var(--card) 18%);padding-top:18px}.dark .wh-sticky-actions{background:linear-gradient(180deg,rgba(16,38,59,0),var(--card) 18%)}
+  /* v9.5.20 warehouse polish */
+  .wh-hero.wh-clean{grid-template-columns:1fr;min-height:0;padding:22px 24px}.wh-hero.wh-clean .wh-title{font-size:1.55rem;max-width:760px}.wh-hero.wh-clean .wh-sub{max-width:760px}.wh-hero.wh-clean .wh-visual{display:none}
+  .wh-actions.wh-clean-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.wh-clean-actions .wh-action{min-height:92px;align-items:center}.wh-action-title,.wh-action-sub{display:block}.wh-action-title{line-height:1.2}.wh-action-sub{line-height:1.35;margin-top:4px}
+  .wh-alert-card{margin-bottom:18px;background:linear-gradient(135deg,#fff7ed,var(--card));border:1.5px solid #fed7aa;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.dark .wh-alert-card{background:linear-gradient(135deg,#241507,var(--card));border-color:#7c2d12}.wh-alert-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid rgba(251,146,60,.24)}.wh-alert-title{font-size:1rem;font-weight:950;letter-spacing:-.03em;color:#9a3412}.dark .wh-alert-title{color:#fdba74}.wh-alert-sub{font-size:.73rem;color:var(--text-3);font-weight:750;line-height:1.55;margin-top:3px}.wh-alert-count{border-radius:999px;background:#ffedd5;color:#c2410c;padding:7px 10px;font-size:.72rem;font-weight:950;white-space:nowrap}.wh-alert-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px}.wh-alert-item{background:var(--card);border:1px solid #fed7aa;border-radius:17px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.wh-alert-name{font-weight:950;font-size:.82rem;line-height:1.25}.wh-alert-meta{font-size:.68rem;color:var(--text-3);font-weight:750;margin-top:4px}.wh-alert-stock{font-family:'JetBrains Mono',monospace;font-weight:950;color:#be123c;background:#fff1f2;border-radius:999px;padding:6px 9px;white-space:nowrap}.wh-alert-empty{padding:18px 20px;color:#047857;font-weight:900;background:#ecfdf5}.wh-chip-min{display:inline-flex;align-items:center;border-radius:999px;background:#fff7ed;color:#c2410c;padding:4px 8px;font-size:.68rem;font-weight:900}
+  .wh-card.compact-card .wh-card-head{padding:15px 18px}.wh-card.compact-card .tbl th,.wh-card.compact-card .tbl td{padding-top:12px;padding-bottom:12px}.wh-card.compact-card .wh-item-icon{width:34px;height:34px;border-radius:12px}
+  .wh-desktop-only{display:table-cell}.wh-mobile-only{display:none}
+  @media(max-width:1180px){.wh-hero{grid-template-columns:1fr}.wh-visual{display:none}.wh-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-actions,.wh-actions-six{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-ont-grid{grid-template-columns:1fr}.ont-mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.wh-title{font-size:1.42rem}.wh-hero{padding:20px;border-radius:24px}.wh-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-actions,.wh-actions-six{grid-template-columns:1fr}.ont-mini-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.ont-row{grid-template-columns:1fr;padding:13px}.sn-tools{grid-template-columns:1fr}.wh-card-head{padding:15px 16px}.wh-filter{width:100%}.wh-filter input,.wh-filter select,.wh-filter .btn-ghost{width:100%;justify-content:center}.wh-desktop-table{display:none}.wh-mobile-list{display:block}.mini-grid,.mini-grid.three{grid-template-columns:1fr}.modal-card.modal-wide{width:min(680px,100%)}.top-right .btn-add{display:none}}
+
+  @media(max-width:1180px){
+    .wh-hero.wh-clean{padding:20px}.wh-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-actions.wh-clean-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.wh-ont-grid{grid-template-columns:1fr}.wh-alert-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:720px){
+    .topbar .top-right{display:none}.content{padding:14px 12px 28px}.wh-hero.wh-clean{padding:16px;border-radius:22px;margin-bottom:12px}.wh-kicker{font-size:.62rem;margin-bottom:9px;padding:5px 9px}.wh-hero.wh-clean .wh-title{font-size:1.08rem;letter-spacing:-.04em}.wh-hero.wh-clean .wh-sub{font-size:.72rem;line-height:1.55;margin-top:7px}.wh-status-row{display:none}
+    .wh-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.wh-kpi{border-radius:17px;min-height:86px;padding:12px}.wh-kpi:before{width:72px;height:72px;right:-22px;top:-26px}.wh-kpi span{font-size:.55rem}.wh-kpi b{font-size:1.45rem;margin-top:5px}.wh-kpi small{font-size:.62rem;line-height:1.25}.wh-kpi .wh-kpi-ico{font-size:1rem;right:10px;bottom:9px}
+    .wh-actions.wh-clean-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.wh-clean-actions .wh-action{min-height:86px;border-radius:18px;padding:11px;gap:9px;align-items:center}.wh-action-ico{width:38px;height:38px;border-radius:13px;font-size:1.08rem}.wh-action-title{font-size:.76rem}.wh-action-sub{font-size:.6rem;line-height:1.25;margin-top:3px}.wh-action:hover{transform:none}
+    .wh-alert-card{border-radius:20px;margin-bottom:12px}.wh-alert-head{padding:13px 14px}.wh-alert-title{font-size:.88rem}.wh-alert-sub{font-size:.65rem}.wh-alert-count{font-size:.64rem;padding:6px 8px}.wh-alert-list{grid-template-columns:1fr;padding:10px;gap:8px}.wh-alert-item{border-radius:14px;padding:10px}.wh-alert-name{font-size:.76rem}.wh-alert-meta{font-size:.62rem}.wh-alert-stock{font-size:.68rem;padding:5px 8px}
+    .wh-ont-grid{gap:12px;margin-bottom:12px}.wh-card{border-radius:20px}.wh-card-head{padding:13px 14px}.wh-card-title{font-size:.88rem}.wh-card-sub{font-size:.65rem}.ont-mini-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.ont-mini{border-radius:14px;padding:10px}.ont-mini span{font-size:.55rem}.ont-mini b{font-size:1.05rem}.ont-row{padding:11px 12px;grid-template-columns:1fr}.ont-row .btn-ghost{width:max-content}.ont-title{font-size:.8rem}.ont-meta{font-size:.64rem}.ont-status{width:max-content;font-size:.58rem;padding:5px 8px}
+    .wh-desktop-table{display:none!important}.wh-mobile-list{display:block}.wh-mobile-card{padding:12px 13px}.wh-mobile-title{font-size:.82rem}.wh-mobile-meta{font-size:.66rem}.wh-mobile-actions{gap:6px;margin-top:9px}.wh-filter{width:100%}.wh-filter input,.wh-filter select{flex:1;min-width:0;font-size:.74rem}.mini-grid,.mini-grid.three{grid-template-columns:1fr}.modal-card.modal-wide{width:min(96vw,940px)}
+  }
+
+</style>
+</head>
+<body id="body-root" class="warehouse-page clean-panel-page">
+<%
+  const toNum = (v) => Number(v || 0) || 0;
+  const fmtNum = (v) => new Intl.NumberFormat('id-ID').format(toNum(v));
+  const stockTotal = toNum(summary.total_stok);
+  const lowStock = toNum(summary.low_stock);
+  const activeItems = toNum(summary.aktif_item);
+  const ontWh = toNum(ontStats.stok_warehouse);
+  const ontTech = toNum(ontStats.dibawa_teknisi);
+  const ontUsed = toNum(ontStats.terpakai);
+  const ontBad = toNum(ontStats.bermasalah);
+  const ontStatusLabel = (s) => s==='STOK_WAREHOUSE'?'Warehouse':s==='DIBAWA_TEKNISI'?'Di Teknisi':s==='TERPAKAI_PELANGGAN'?'Terpakai':s==='RETUR'?'Retur':s==='RUSAK'?'Rusak':s==='HILANG'?'Hilang':(s||'-');
+  const ontStatusClass = (s) => s==='STOK_WAREHOUSE'?'ont-wh':s==='DIBAWA_TEKNISI'?'ont-tech':s==='TERPAKAI_PELANGGAN'?'ont-used':'ont-bad';
+  const moveInCount = movements.filter(m => m.tipe === 'masuk').length;
+  const moveOutCount = movements.filter(m => m.tipe === 'keluar').length;
+  const gangguanOutCount = movements.filter(m => m.tipe === 'keluar' && (m.tiket_id || /gangguan/i.test(`${m.tujuan||''} ${m.catatan||''}`))).length;
+  const materialItems = items.filter(i => !/ont|modem/i.test(`${i.kode_barang||''} ${i.nama_barang||''} ${i.kategori||''}`));
+  const lowStockItems = (typeof lowStockList !== 'undefined' && Array.isArray(lowStockList)) ? lowStockList : items.filter(i => Number(i.stok || 0) <= Number(i.minimum_stok || 0));
+%>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'warehouse', adminRole, adminNama, csrfToken }) %>
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <button class="ham-btn" onclick="toggleSb()">☰</button>
+      <button class="ic-btn collapse-btn" type="button" onclick="toggleDesktopSidebar()" title="Sembunyikan/Tampilkan sidebar">⇔</button>
+      <nav class="top-left"><a href="/admin" class="top-link">Dashboard</a><a href="/admin/helpdesk" class="top-link">Helpdesk</a><a href="/admin/warehouse" class="top-link on">Warehouse</a></nav>
+      <div class="mobile-only" style="font-weight:900;letter-spacing:-.03em;">Warehouse</div>
+    </div>
+    <div class="top-right"><a href="/admin/warehouse/export" class="btn-add">⬇ Export Excel</a></div>
+  </div>
+  <main class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="wh-hero wh-clean">
+      <div>
+        <div class="wh-kicker">Warehouse Control</div>
+        <h1 class="wh-title">Gudang dibuat ringan untuk kerja harian.</h1>
+        <p class="wh-sub">Barang masuk, batch ONT, serah teknisi, pengeluaran gangguan, retur, dan stok menipis dipisah seperti panel kerja, bukan tabel yang menumpuk.</p>
+        <div class="wh-status-row">
+          <span class="wh-pill">📦 <%= items.length %> barang tampil</span>
+          <span class="wh-pill">📥 <%= moveInCount %> transaksi masuk</span>
+          <span class="wh-pill">📤 <%= moveOutCount %> barang keluar</span>
+          <span class="wh-pill">⚠️ <%= lowStockItems.length %> stok menipis</span>
+        </div>
+      </div>
+      <div class="wh-visual" aria-hidden="true"><div class="wh-box-stack"><div class="wh-box">📦</div><div class="wh-box">🧾</div><div class="wh-box">🧰</div></div></div>
+    </section>
+
+    <section class="wh-kpi-grid" aria-label="Ringkasan warehouse">
+      <div class="wh-kpi"><span>Total Barang</span><b><%= fmtNum(summary.total_item) %></b><small>SKU / item terdaftar</small><div class="wh-kpi-ico">📦</div></div>
+      <div class="wh-kpi" style="--kpi-bg:rgba(16,185,129,.13)"><span>Total Stok</span><b><%= fmtNum(stockTotal) %></b><small>Akumulasi semua item</small><div class="wh-kpi-ico">📊</div></div>
+      <div class="wh-kpi" style="--kpi-bg:rgba(239,68,68,.14)"><span>Stok Menipis</span><b style="color:#be123c"><%= fmtNum(lowStock) %></b><small>Perlu perhatian admin</small><div class="wh-kpi-ico">⚠️</div></div>
+      <div class="wh-kpi" style="--kpi-bg:rgba(249,115,22,.14)"><span>Untuk Gangguan</span><b><%= fmtNum(gangguanOutCount) %></b><small>Pengeluaran material gangguan</small><div class="wh-kpi-ico">🛠️</div></div>
+    </section>
+
+    <section class="wh-actions wh-actions-six wh-clean-actions" aria-label="Aksi warehouse">
+      <button class="wh-action" type="button" onclick="openModal('itemModal')"><span class="wh-action-ico">➕</span><span><span class="wh-action-title">Tambah Barang</span><span class="wh-action-sub">Master barang</span></span></button>
+      <button class="wh-action" type="button" onclick="openModal('ontBatchModal')"><span class="wh-action-ico">📡</span><span><span class="wh-action-title">Barang Masuk ONT</span><span class="wh-action-sub">Batch + SN</span></span></button>
+      <button class="wh-action" type="button" onclick="openModal('stockInModal')"><span class="wh-action-ico">📥</span><span><span class="wh-action-title">Material Masuk</span><span class="wh-action-sub">Dropcore, precon</span></span></button>
+      <button class="wh-action" type="button" onclick="openModal('handoverModal')"><span class="wh-action-ico">🧰</span><span><span class="wh-action-title">Serahkan Teknisi</span><span class="wh-action-sub">Ke teknisi</span></span></button>
+      <button class="wh-action" type="button" onclick="openModal('gangguanModal')"><span class="wh-action-ico">🛠️</span><span><span class="wh-action-title">Pengeluaran Gangguan</span><span class="wh-action-sub">Gangguan</span></span></button>
+      <button class="wh-action" type="button" onclick="openModal('stockOutModal')"><span class="wh-action-ico">↩️</span><span><span class="wh-action-title">Pengembalian / Retur</span><span class="wh-action-sub">Pusat / retur</span></span></button>
+    </section>
+
+    <section class="wh-alert-card" aria-label="Pemberitahuan stok menipis">
+      <div class="wh-alert-head">
+        <div><div class="wh-alert-title">⚠️ Pemberitahuan Stok Menipis</div><div class="wh-alert-sub">Barang di bawah batas minimum muncul di sini supaya warehouse cepat restock.</div></div>
+        <span class="wh-alert-count"><%= lowStockItems.length %> item</span>
+      </div>
+      <% if(lowStockItems.length === 0){ %>
+        <div class="wh-alert-empty">✅ Semua stok masih aman.</div>
+      <% } else { %>
+        <div class="wh-alert-list">
+          <% lowStockItems.slice(0,6).forEach(i=>{ %>
+            <div class="wh-alert-item">
+              <div><div class="wh-alert-name"><%= i.nama_barang %></div><div class="wh-alert-meta"><%= i.kategori || 'Material' %> · min <%= i.minimum_stok %> <%= i.satuan || '' %></div></div>
+              <div class="wh-alert-stock"><%= i.stok %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+
+    <section class="wh-ont-grid" aria-label="Kontrol ONT warehouse">
+      <div class="wh-card">
+        <div class="wh-card-head">
+          <div><div class="wh-card-title">📡 Kontrol ONT / SN</div><div class="wh-card-sub">Pantau posisi ONT dari warehouse, teknisi, sampai terpakai pelanggan.</div></div>
+        </div>
+        <div class="ont-mini-stats">
+          <div class="ont-mini"><span>Stok Gudang</span><b><%= fmtNum(ontWh) %></b></div>
+          <div class="ont-mini"><span>Di Teknisi</span><b><%= fmtNum(ontTech) %></b></div>
+          <div class="ont-mini"><span>Terpakai</span><b><%= fmtNum(ontUsed) %></b></div>
+          <div class="ont-mini"><span>Bermasalah</span><b><%= fmtNum(ontBad) %></b></div>
+        </div>
+        <div class="ont-batch-list">
+          <% if(ontBatches.length===0){ %><div class="empty-state"><div class="ei">📡</div><p>Belum ada batch ONT.</p></div><% } %>
+          <% ontBatches.slice(0,8).forEach(b=>{ const snLeft = Math.max(0, Number(b.jumlah_fisik||0) - Number(b.jumlah_sn||0)); %>
+            <div class="ont-row">
+              <div><div class="ont-title"><%= b.batch_code %></div><div class="ont-meta"><%= b.nama_barang || b.kode_barang || 'ONT' %> · SN <%= b.jumlah_sn || 0 %>/<%= b.jumlah_fisik || 0 %> · <%= b.supplier || '-' %><br><%= snLeft > 0 ? (snLeft + ' SN belum diinput') : 'SN batch lengkap' %> · <%= b.created_at_fmt %></div></div>
+              <button class="btn-ghost" type="button" onclick="openBatchSnModal(<%= b.id %>)"><%= snLeft > 0 ? 'Tambah SN' : 'Lihat/Tambah SN' %></button>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+      <div class="wh-card">
+        <div class="wh-card-head">
+          <div><div class="wh-card-title">🔎 SN ONT Terbaru</div><div class="wh-card-sub">Daftar SN terakhir dari stok gudang dan material teknisi.</div></div>
+          <span class="badge badge-info">SN terbaru</span>
+        </div>
+        <div class="ont-sn-list">
+          <% if(ontUnits.length===0){ %><div class="empty-state"><div class="ei">🔎</div><p>Belum ada SN ONT tercatat.</p></div><% } %>
+          <% ontUnits.slice(0,8).forEach(u=>{ %>
+            <div class="ont-row">
+              <div><div class="ont-title"><span class="tc-id"><%= u.sn_ont %></span></div><div class="ont-meta"><%= u.nama_barang || u.kode_barang || 'ONT' %> · Batch: <%= u.batch_code || '-' %><br><% if(u.teknisi_username){ %>Teknisi: <%= u.teknisi_nama || u.teknisi_username %> · <% } %><% if(u.kode_order){ %>WO: <%= u.kode_order %> · <% } %><%= u.updated_at_fmt %></div></div>
+              <span class="ont-status <%= ontStatusClass(u.status) %>"><%= ontStatusLabel(u.status) %></span>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <section class="wh-shell">
+      <div class="wh-card compact-card">
+        <div class="wh-card-head">
+          <div><div class="wh-card-title">📦 Stok Barang</div><div class="wh-card-sub">Cari barang, cek stok minimum, supplier, dan status aktif.</div></div>
+          <form class="wh-filter" method="GET" action="/admin/warehouse"><input name="q" value="<%= filters.q || '' %>" placeholder="Cari barang / kategori"><button class="btn-ghost" type="submit">Cari</button><a class="btn-ghost" href="/admin/warehouse">Reset</a></form>
+        </div>
+        <div class="wh-desktop-table wh-table tscroll"><table class="tbl"><thead><tr><th>Kode</th><th>Barang</th><th>Stok</th><th>Minimum</th><th>Supplier</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+          <% if(items.length===0){ %><tr><td colspan="7"><div class="empty-state"><div class="ei">📦</div><p>Belum ada barang.</p></div></td></tr><% } %>
+          <% items.forEach(i=>{ const low = Number(i.stok) <= Number(i.minimum_stok); %>
+            <tr>
+              <td><span class="tc-id"><%= i.kode_barang %></span></td>
+              <td><div class="wh-item-name"><div class="wh-item-icon">📦</div><div><div class="wh-item-title"><%= i.nama_barang %></div><div class="wh-item-sub"><%= i.kategori || 'Tanpa kategori' %> • <%= i.satuan || 'pcs' %></div></div></div></td>
+              <td><span class="stock-chip <%= low ? 'stock-low' : 'stock-ok' %>"><span class="stock-num"><%= i.stok %></span> / min <%= i.minimum_stok %></span></td>
+              <td><span class="wh-chip-min">Min <%= i.minimum_stok %> <%= i.satuan || '' %></span></td>
+              <td><%= i.supplier || '-' %></td>
+              <td><span class="badge <%= i.aktif ? 'badge-aktif' : 'badge-batal' %>"><%= i.aktif ? 'Aktif' : 'Nonaktif' %></span></td>
+              <td><button class="btn-ghost" type="button" onclick="openEditItem(<%= i.id %>)">Edit</button></td>
+            </tr>
+          <% }) %>
+        </tbody></table></div>
+        <div class="wh-mobile-list">
+          <% if(items.length===0){ %><div class="empty-state"><div class="ei">📦</div><p>Belum ada barang.</p></div><% } %>
+          <% items.forEach(i=>{ const low = Number(i.stok) <= Number(i.minimum_stok); %>
+            <div class="wh-mobile-card">
+              <div class="wh-mobile-top"><div><div class="wh-mobile-title"><%= i.nama_barang %></div><div class="wh-mobile-meta"><span class="tc-id"><%= i.kode_barang %></span><br><%= i.kategori || 'Tanpa kategori' %> • <%= i.satuan || 'pcs' %><br>Supplier: <%= i.supplier || '-' %></div></div><span class="stock-chip <%= low ? 'stock-low' : 'stock-ok' %>"><%= i.stok %></span></div>
+              <div class="wh-mobile-actions"><button class="btn-ghost" type="button" onclick="openEditItem(<%= i.id %>)">Edit Barang</button><span class="badge <%= i.aktif ? 'badge-aktif' : 'badge-batal' %>"><%= i.aktif ? 'Aktif' : 'Nonaktif' %></span><span class="badge <%= low ? 'badge-batal' : 'badge-ok' %>">Min <%= i.minimum_stok %></span></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="wh-card compact-card">
+        <div class="wh-card-head">
+          <div><div class="wh-card-title">🧾 Riwayat Warehouse</div><div class="wh-card-sub">Riwayat barang masuk, serah teknisi, pengeluaran gangguan, dan retur.</div></div>
+          <form class="wh-filter" method="GET" action="/admin/warehouse"><input type="hidden" name="q" value="<%= filters.q || '' %>"><select name="tipe"><option value="">Semua transaksi</option><option value="masuk" <%= filters.tipe==='masuk'?'selected':'' %>>Barang Masuk</option><option value="keluar" <%= filters.tipe==='keluar'?'selected':'' %>>Barang Keluar</option></select><button class="btn-ghost" type="submit">Filter</button></form>
+        </div>
+        <div class="wh-desktop-table wh-table tscroll"><table class="tbl"><thead><tr><th>Tanggal</th><th>Tipe</th><th>Barang</th><th>Jumlah</th><th>Stok</th><th>Relasi / Referensi</th><th>Oleh</th><th>Dokumen</th></tr></thead><tbody>
+          <% if(movements.length===0){ %><tr><td colspan="8"><div class="empty-state"><div class="ei">🧾</div><p>Belum ada transaksi stok.</p></div></td></tr><% } %>
+          <% movements.forEach(m=>{ %>
+            <tr>
+              <td class="tc-date"><%= m.created_at_fmt %></td>
+              <td><span class="<%= m.tipe==='masuk'?'move-in':m.tipe==='keluar'?'move-out':'move-adjust' %>"><%= m.tipe==='masuk'?'📥 Masuk':m.tipe==='keluar'?'📤 Keluar':'⚙️ Adjustment' %></span></td>
+              <td><b><%= m.nama_barang %></b><br><span class="tc-id"><%= m.kode_barang %></span></td>
+              <td><b><%= m.jumlah %></b> <%= m.satuan || '' %></td>
+              <td><span class="stock-num"><%= m.stok_sebelum %> → <%= m.stok_sesudah %></span></td>
+              <td><div class="wh-compact-ref"><% if(m.installation_order_id){ %><a class="ref-link" href="/admin/pemasangan/<%= m.installation_order_id %>"><%= m.kode_order || ('WO #'+m.installation_order_id) %></a><br><% } %><% if(m.prospect_id){ %><a class="ref-link" href="/admin/calon-pelanggan/<%= m.prospect_id %>"><%= m.kode_prospect || ('PROS #'+m.prospect_id) %></a><br><% } %><% if(m.tiket_id){ %><a class="ref-link" href="/admin/tiket/<%= m.tiket_id %>">Tiket #<%= m.tiket_id %></a><br><% } %><% if(m.id_vryx){ %><a class="ref-link" href="/admin/pelanggan/<%= encodeURIComponent(m.id_vryx) %>"><%= m.id_vryx %></a><br><% } %><%= m.prospect_nama || m.pelanggan_nama || m.no_invoice || m.no_surat_jalan || m.referensi || m.tujuan || '-' %></div></td>
+              <td><%= m.actor_nama || m.created_by || '-' %></td>
+              <td><div class="doc-links"><% (m.attachments||[]).forEach(a=>{ %><a class="doc-chip" target="_blank" href="/admin/warehouse/file/<%= a.id %>"><%= a.jenis==='invoice'?'Invoice':a.jenis==='surat_jalan'?'Surat Jalan':a.jenis==='foto_barang'?'Foto':'Bukti' %></a><% }) %><% if(!(m.attachments||[]).length){ %><span style="font-size:.72rem;color:var(--text-3)">—</span><% } %></div></td>
+            </tr>
+          <% }) %>
+        </tbody></table></div>
+        <div class="wh-mobile-list">
+          <% if(movements.length===0){ %><div class="empty-state"><div class="ei">🧾</div><p>Belum ada transaksi stok.</p></div><% } %>
+          <% movements.forEach(m=>{ %>
+            <div class="wh-mobile-card">
+              <div class="wh-mobile-top"><div><div class="wh-mobile-title"><%= m.tipe==='masuk'?'📥 Masuk':m.tipe==='keluar'?'📤 Keluar':'⚙️ Adjustment' %> — <%= m.nama_barang %></div><div class="wh-mobile-meta"><span class="tc-id"><%= m.kode_barang %></span><br><b><%= m.jumlah %></b> <%= m.satuan || '' %> · stok <span class="stock-num"><%= m.stok_sebelum %> → <%= m.stok_sesudah %></span><br><%= m.created_at_fmt %> · <%= m.actor_nama || m.created_by || '-' %></div></div></div>
+              <div class="wh-mobile-meta"><% if(m.installation_order_id){ %>WO: <%= m.kode_order || ('#'+m.installation_order_id) %><br><% } %><% if(m.prospect_id){ %>Prospect: <%= m.kode_prospect || ('#'+m.prospect_id) %><br><% } %><% if(m.id_vryx){ %>Pelanggan: <%= m.id_vryx %><br><% } %><%= m.prospect_nama || m.pelanggan_nama || m.no_invoice || m.no_surat_jalan || m.referensi || m.tujuan || '-' %></div>
+              <div class="wh-mobile-actions"><% (m.attachments||[]).forEach(a=>{ %><a class="doc-chip" target="_blank" href="/admin/warehouse/file/<%= a.id %>"><%= a.jenis==='invoice'?'Invoice':a.jenis==='surat_jalan'?'Surat Jalan':a.jenis==='foto_barang'?'Foto':'Bukti' %></a><% }) %></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="itemModal" onclick="if(event.target===this)closeModal('itemModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">➕ Tambah Barang</div><div class="modal-sub">Buat item baru untuk stok warehouse. Kode boleh dikosongkan, sistem akan membuat otomatis.</div></div><button class="modal-close" type="button" onclick="closeModal('itemModal')">×</button></div>
+    <form action="/admin/warehouse/item/tambah" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body">
+      <div class="modal-section"><div class="modal-section-title">Data Barang</div><div class="mini-grid"><div class="fg"><label>Nama Barang</label><input name="nama_barang" placeholder="Dropcore 1 Core / Precon 100m / ONT ZTE" required></div><div class="fg"><label>Jenis</label><select name="kategori"><option value="">Pilih jenis</option><option value="ONT">ONT</option><option value="Dropcore">Dropcore</option><option value="Precon">Precon</option><option value="Router">Router</option><option value="Patchcord">Patchcord</option><option value="Konektor">Konektor</option><option value="Clamp">Clamp</option><option value="Material Lainnya">Material Lainnya</option></select></div></div><div class="mini-grid three"><div class="fg"><label>Satuan</label><select name="satuan"><option value="pcs">pcs</option><option value="meter">meter</option><option value="roll">roll</option><option value="dus">dus</option><option value="unit">unit</option></select></div><div class="fg"><label>Kode</label><input name="kode_barang" placeholder="Opsional / otomatis"></div><div class="fg"><label>Harga Beli</label><input name="harga_beli" inputmode="decimal" placeholder="Opsional"></div></div></div>
+      <div class="modal-section"><div class="modal-section-title">Stok & Pemberitahuan</div><input type="hidden" name="lokasi" value="Warehouse"><div class="mini-grid"><div class="fg"><label>Stok Awal</label><input name="stok_awal" inputmode="decimal" placeholder="0"></div><div class="fg"><label>Batas Stok Menipis</label><input name="minimum_stok" inputmode="decimal" placeholder="5"></div><div class="fg"><label>Supplier</label><input name="supplier" placeholder="Nama supplier"></div></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Catatan opsional"></textarea></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('itemModal')">Batal</button><button class="btn-primary" type="submit">Tambah Barang</button></div></form>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="ontBatchModal" onclick="if(event.target===this)closeModal('ontBatchModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">📡 Masuk ONT / Batch</div><div class="modal-sub">Catat ONT datang berdasarkan jumlah fisik dulu. SN bisa ditambahkan setelahnya dari daftar batch.</div></div><button class="modal-close" type="button" onclick="closeModal('ontBatchModal')">×</button></div>
+    <form action="/admin/warehouse/ont/batch?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"><div class="modal-body">
+      <div class="form-note">Contoh: ONT datang 100 unit. Catat jumlah 100 dulu, lalu nanti klik <b>Tambah SN</b> pada batch untuk paste banyak SN atau scan cepat.</div>
+      <div class="modal-section"><div class="modal-section-title">Data ONT Masuk</div><div class="mini-grid"><div class="fg"><label>Master ONT</label><select name="item_id"><option value="">Auto buat dari merk/tipe</option><% items.filter(i => /ont|modem|router|zte|huawei|fiberhome/i.test(`${i.kode_barang||''} ${i.nama_barang||''} ${i.kategori||''}`)).forEach(i=>{ %><option value="<%= i.id %>"><%= i.kode_barang %> — <%= i.nama_barang %> | stok <%= i.stok %></option><% }) %></select></div><div class="fg"><label>Jumlah ONT Masuk</label><input name="jumlah_fisik" id="ontPhysicalQty" inputmode="numeric" placeholder="Contoh 100" required></div></div><div class="mini-grid"><div class="fg"><label>Merk</label><input name="merk" placeholder="ZTE / Huawei / Fiberhome"></div><div class="fg"><label>Tipe</label><input name="tipe" placeholder="F670L / HG6145F"></div><div class="fg"><label>Supplier</label><input name="supplier" placeholder="Nama supplier"></div><div class="fg"><label>Batch / Referensi</label><input name="referensi" placeholder="Kosongkan untuk auto BATCH-ONT"></div></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Contoh: ONT datang 2 dus, SN menyusul diinput setelah dicek"></textarea></div></div>
+      <div class="modal-section"><div class="modal-section-title">Evidence</div><div class="fg file-box"><label>Foto Evidence Masuk</label><input type="file" name="evidence_file" accept="image/*,.pdf"><div class="file-hint">Opsional, cukup 1 foto/PDF bukti barang masuk.</div></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('ontBatchModal')">Batal</button><button class="btn-primary" type="submit">Simpan ONT Masuk</button></div></form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="batchSnModal" onclick="if(event.target===this)closeModal('batchSnModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">🔢 Tambah SN ONT</div><div class="modal-sub" id="batchSnSub">Paste banyak SN atau scan cepat ke batch yang dipilih.</div></div><button class="modal-close" type="button" onclick="closeModal('batchSnModal')">×</button></div>
+    <form id="batchSnForm" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body">
+      <div class="form-note">SN yang sudah ada di database akan ditolak otomatis. Pakai paste massal atau scan satu per satu lalu Enter.</div>
+      <div class="modal-section"><div class="modal-section-title">Input SN</div><div class="sn-tools"><div class="fg"><label>Scan cepat SN</label><input id="batchSnScanInput" placeholder="Scan lalu Enter" autocomplete="off"></div><button class="btn-ghost" type="button" onclick="addSnFromInput('batchSnScanInput','batchSnBulkInput','batchSnCount')">Tambah SN</button></div><div class="fg"><label>Paste / daftar SN</label><textarea name="sn_bulk" id="batchSnBulkInput" oninput="updateSnCounter('batchSnBulkInput','batchSnCount')" rows="10" placeholder="Paste banyak SN di sini, satu SN per baris"></textarea></div><div class="sn-preview"><span class="sn-counter" id="batchSnCount">0 SN terbaca</span> · Sistem cek duplikat otomatis saat simpan.</div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('batchSnModal')">Batal</button><button class="btn-primary" type="submit">Simpan SN ke Batch</button></div></form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="stockInModal" onclick="if(event.target===this)closeModal('stockInModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">📥 Masuk Material</div><div class="modal-sub">Untuk Dropcore, Precon, dan material lain. ONT tetap pakai Barang Masuk ONT supaya SN rapi.</div></div><button class="modal-close" type="button" onclick="closeModal('stockInModal')">×</button></div>
+    <form action="/admin/warehouse/masuk?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"><div class="modal-body">
+      <div class="modal-section"><div class="modal-section-title">Material Masuk</div><div class="form-note">Kabel bisa dipisahkan sebagai <b>Dropcore</b> dan <b>Precon</b> supaya stoknya tidak campur.</div><div class="fg"><label>Barang</label><select name="item_id" required><option value="">Pilih barang</option><% materialItems.forEach(i=>{ %><option value="<%= i.id %>"><%= i.nama_barang %> · <%= i.kategori || 'Material' %> | stok <%= i.stok %> <%= i.satuan %></option><% }) %></select></div><div class="mini-grid"><div class="fg"><label>Jumlah Masuk</label><input name="jumlah" required inputmode="decimal" placeholder="10"></div><div class="fg"><label>Supplier</label><input name="supplier" placeholder="Supplier"></div></div><div class="fg"><label>Referensi</label><input name="referensi" placeholder="PO / catatan pembelian / opsional"></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Catatan barang masuk"></textarea></div></div>
+      <div class="modal-section"><div class="modal-section-title">Evidence</div><div class="fg file-box"><label>Foto Evidence Masuk</label><input type="file" name="evidence_file" accept="image/*,.pdf"><div class="file-hint">Opsional, cukup 1 foto/PDF.</div></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('stockInModal')">Batal</button><button class="btn-primary" type="submit">Catat Material Masuk</button></div></form>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="handoverModal" onclick="if(event.target===this)closeModal('handoverModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">🧰 Serahkan ke Teknisi</div><div class="modal-sub">Satu pintu untuk serah ONT atau material. Cukup isi yang dipakai saja.</div></div><button class="modal-close" type="button" onclick="closeModal('handoverModal')">×</button></div>
+    <form action="/admin/warehouse/serah-teknisi?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"><div class="modal-body">
+      <div class="modal-section"><div class="modal-section-title">Penerima</div><div class="mini-grid"><div class="fg"><label>Teknisi</label><select name="teknisi_username" required><option value="">Pilih teknisi</option><% teknisi.forEach(t=>{ %><option value="<%= t.username %>"><%= t.nama || t.username %></option><% }) %></select></div><div class="fg"><label>WO Opsional</label><select name="installation_order_id"><option value="">Tanpa WO</option><% orders.forEach(o=>{ %><option value="<%= o.id %>"><%= o.kode_order %> · <%= o.nama %></option><% }) %></select></div></div></div>
+      <div class="modal-section"><div class="modal-section-title">ONT / SN</div><div class="sn-tools"><div class="fg"><label>Scan cepat SN</label><input id="handoverSnScanInput" placeholder="Scan lalu Enter" autocomplete="off"></div><button class="btn-ghost" type="button" onclick="addSnFromInput('handoverSnScanInput','handoverSnBulkInput','handoverSnCount')">Tambah SN</button></div><div class="fg"><label>Paste / daftar SN ONT</label><textarea name="sn_bulk" id="handoverSnBulkInput" oninput="updateSnCounter('handoverSnBulkInput','handoverSnCount')" rows="5" placeholder="Opsional. Satu SN per baris"></textarea></div><div class="sn-preview"><span class="sn-counter" id="handoverSnCount">0 SN terbaca</span> · Kosongkan kalau hanya serah material.</div></div>
+      <div class="modal-section"><div class="modal-section-title">Material</div><div class="mini-grid"><div class="fg"><label>Barang</label><select name="material_item_id"><option value="">Tidak ada material tambahan</option><% materialItems.forEach(i=>{ %><option value="<%= i.id %>"><%= i.nama_barang %> · <%= i.kategori || 'Material' %> | stok <%= i.stok %> <%= i.satuan %></option><% }) %></select></div><div class="fg"><label>Jumlah</label><input name="jumlah" inputmode="decimal" placeholder="Contoh 100"></div></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Opsional"></textarea></div></div>
+      <div class="modal-section"><div class="modal-section-title">Evidence</div><div class="fg file-box"><label>Foto Evidence</label><input type="file" name="evidence_file" accept="image/*,.pdf"><div class="file-hint">Opsional, cukup 1 foto/PDF.</div></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('handoverModal')">Batal</button><button class="btn-primary" type="submit">Simpan Serah Teknisi</button></div></form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="gangguanModal" onclick="if(event.target===this)closeModal('gangguanModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">🛠️ Pengeluaran Gangguan</div><div class="modal-sub">Untuk material perbaikan: ganti dropcore, precon, ONT, konektor, atau barang lain.</div></div><button class="modal-close" type="button" onclick="closeModal('gangguanModal')">×</button></div>
+    <form action="/admin/warehouse/keluar?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"><div class="modal-body">
+      <input type="hidden" name="tujuan" value="Pengeluaran gangguan">
+      <div class="modal-section"><div class="modal-section-title">Data Gangguan</div><div class="mini-grid"><div class="fg"><label>Tiket Gangguan</label><select name="tiket_id"><option value="">Opsional / tanpa tiket</option><% tikets.forEach(t=>{ %><option value="<%= t.id %>"><%= t.kode_tiket || ('Tiket #'+t.id) %> · <%= t.id_vryx || '-' %> · <%= t.status || '-' %></option><% }) %></select></div><div class="fg"><label>Teknisi</label><select name="teknisi_username"><option value="">Opsional</option><% teknisi.forEach(t=>{ %><option value="<%= t.username %>"><%= t.nama || t.username %></option><% }) %></select></div></div><div class="fg"><label>ID Pelanggan Opsional</label><select name="id_vryx"><option value="">Pilih kalau ada</option><% pelanggan.forEach(p=>{ %><option value="<%= p.id_vryx %>"><%= p.id_pelanggan_starlite || p.id_vryx %> · <%= p.nama %></option><% }) %></select></div></div>
+      <div class="modal-section"><div class="modal-section-title">Barang Dipakai</div><div class="mini-grid"><div class="fg"><label>Barang</label><select name="item_id" required><option value="">Pilih barang</option><% items.forEach(i=>{ %><option value="<%= i.id %>"><%= i.nama_barang %> · <%= i.kategori || 'Material' %> | stok <%= i.stok %> <%= i.satuan %></option><% }) %></select></div><div class="fg"><label>Jumlah</label><input name="jumlah" required inputmode="decimal" placeholder="1"></div></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Contoh: ganti dropcore putus / precon rusak / ONT rusak"></textarea></div></div>
+      <div class="modal-section"><div class="modal-section-title">Evidence</div><div class="fg file-box"><label>Foto Evidence</label><input type="file" name="evidence_file" accept="image/*,.pdf"><div class="file-hint">Opsional, cukup 1 foto/PDF bukti pengeluaran.</div></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('gangguanModal')">Batal</button><button class="btn-primary" type="submit">Catat Pengeluaran</button></div></form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="stockOutModal" onclick="if(event.target===this)closeModal('stockOutModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">↩️ Pengembalian / Retur</div><div class="modal-sub">Untuk pengembalian ke pusat atau koreksi stok keluar. Serah teknisi dan gangguan punya menu sendiri.</div></div><button class="modal-close" type="button" onclick="closeModal('stockOutModal')">×</button></div>
+    <form action="/admin/warehouse/keluar?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data"><div class="modal-body">
+      <input type="hidden" name="tujuan" value="Pengembalian ke pusat">
+      <div class="form-note">Form ini khusus pengembalian ke pusat atau koreksi stok keluar dari gudang.</div>
+      <div class="modal-section"><div class="modal-section-title">Barang Keluar / Retur</div><div class="mini-grid"><div class="fg"><label>Barang</label><select name="item_id" required><option value="">Pilih barang</option><% items.forEach(i=>{ %><option value="<%= i.id %>"><%= i.kode_barang %> — <%= i.nama_barang %> | stok <%= i.stok %> <%= i.satuan %></option><% }) %></select></div><div class="fg"><label>Jumlah</label><input name="jumlah" required inputmode="decimal" placeholder="1"></div></div><div class="fg"><label>Referensi</label><input name="referensi" placeholder="Contoh: retur pusat / koreksi stok"></div><div class="fg"><label>Catatan</label><textarea name="catatan" placeholder="Keterangan pengembalian"></textarea></div></div>
+      <div class="modal-section"><div class="modal-section-title">Evidence</div><div class="fg file-box"><label>Foto Evidence</label><input type="file" name="evidence_file" accept="image/*,.pdf"><div class="file-hint">Opsional, cukup 1 foto/PDF bukti pengembalian.</div></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('stockOutModal')">Batal</button><button class="btn-primary" type="submit">Catat Pengembalian</button></div></form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editItemModal" onclick="if(event.target===this)closeModal('editItemModal')">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><div><div class="modal-title">✏️ Edit Barang</div><div class="modal-sub" id="editItemSub">Update master barang tanpa mengubah riwayat transaksi.</div></div><button class="modal-close" type="button" onclick="closeModal('editItemModal')">×</button></div>
+    <form id="editItemForm" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body">
+      <div class="modal-section"><div class="modal-section-title">Data Barang</div><div class="id-box" id="editKodeBarang" style="margin-bottom:14px;">SKU</div><div class="mini-grid"><div class="fg"><label>Nama</label><input name="nama_barang" id="editNamaBarang" required></div><div class="fg"><label>Kategori</label><input name="kategori" id="editKategori"></div><div class="fg"><label>Satuan</label><input name="satuan" id="editSatuan"></div><div class="fg"><label>Batas Stok Menipis</label><input name="minimum_stok" id="editMinStok" inputmode="decimal"></div><input type="hidden" name="lokasi" id="editLokasi" value="Warehouse"><div class="fg"><label>Supplier</label><input name="supplier" id="editSupplier"></div><div class="fg"><label>Harga Beli</label><input name="harga_beli" id="editHargaBeli" inputmode="decimal"></div><div class="fg"><label>Status</label><label class="switch-line" style="margin-top:10px"><input type="checkbox" name="aktif" id="editAktif"> Aktif</label></div></div><div class="fg"><label>Catatan</label><textarea name="catatan" id="editCatatan"></textarea></div></div>
+    </div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('editItemModal')">Batal</button><button class="btn-primary" type="submit">Simpan Barang</button></div></form>
+  </div>
+</div>
+
+<script>
+function toggleSb(){sb.classList.toggle('open');overlay.classList.toggle('show')}
+function closeSb(){sb.classList.remove('open');overlay.classList.remove('show')}
+const warehouseItems = <%- JSON.stringify(items).replace(/</g,'\\u003c') %>;
+function openEditItem(id){
+  const item = warehouseItems.find(i => Number(i.id) === Number(id));
+  if(!item) return;
+  document.getElementById('editItemForm').action = '/admin/warehouse/item/' + encodeURIComponent(id) + '/update';
+  document.getElementById('editKodeBarang').textContent = item.kode_barang || 'SKU';
+  document.getElementById('editItemSub').textContent = (item.kode_barang || '-') + ' · stok saat ini ' + (item.stok || 0) + ' ' + (item.satuan || 'pcs');
+  document.getElementById('editNamaBarang').value = item.nama_barang || '';
+  document.getElementById('editKategori').value = item.kategori || '';
+  document.getElementById('editSatuan').value = item.satuan || 'pcs';
+  document.getElementById('editMinStok').value = item.minimum_stok || 0;
+  document.getElementById('editLokasi').value = item.lokasi || '';
+  document.getElementById('editSupplier').value = item.supplier || '';
+  document.getElementById('editHargaBeli').value = item.harga_beli || '';
+  document.getElementById('editCatatan').value = item.catatan || '';
+  document.getElementById('editAktif').checked = item.aktif !== false;
+  openModal('editItemModal');
+}
+
+
+function openBatchSnModal(id){
+  const b = ontBatchesData.find(x => Number(x.id) === Number(id));
+  if(!b) return;
+  const current = Number(b.jumlah_sn || 0);
+  const total = Number(b.jumlah_fisik || 0);
+  document.getElementById('batchSnForm').action = '/admin/warehouse/ont/batch/' + encodeURIComponent(id) + '/sn';
+  document.getElementById('batchSnSub').textContent = (b.batch_code || 'Batch ONT') + ' · SN ' + current + '/' + total + (total ? ' · sisa ' + Math.max(0,total-current) : '');
+  document.getElementById('batchSnBulkInput').value = '';
+  updateSnCounter('batchSnBulkInput','batchSnCount');
+  openModal('batchSnModal');
+  setTimeout(()=>document.getElementById('batchSnScanInput')?.focus(),150);
+}
+
+function normalizeSnClient(v){return String(v||'').toUpperCase().replace(/\s+/g,'').replace(/[^A-Z0-9._\-]/g,'');}
+function parseSnClient(v){
+  const seen=new Set();
+  const arr=[];
+  String(v||'').replace(/[;,\t]+/g,'\n').split(/\r?\n/).map(normalizeSnClient).filter(Boolean).forEach(sn=>{if(!seen.has(sn)){seen.add(sn);arr.push(sn)}});
+  return arr;
+}
+function updateSnCounter(textareaId,counterId){
+  const ta=document.getElementById(textareaId), ct=document.getElementById(counterId);
+  if(!ta||!ct) return;
+  const arr=parseSnClient(ta.value);
+  ct.textContent=arr.length+' SN terbaca';
+}
+function addSnFromInput(inputId,textareaId,counterId){
+  const input=document.getElementById(inputId), ta=document.getElementById(textareaId);
+  if(!input||!ta) return;
+  const sn=normalizeSnClient(input.value);
+  if(!sn){input.focus();return;}
+  const arr=parseSnClient(ta.value);
+  if(!arr.includes(sn)) arr.push(sn);
+  ta.value=arr.join('\n')+(arr.length?'\n':'');
+  input.value='';
+  updateSnCounter(textareaId,counterId);
+  input.focus();
+}
+['batchSnScanInput','handoverSnScanInput'].forEach(function(id){
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && e.target && e.target.id===id){
+      e.preventDefault();
+      if(id==='batchSnScanInput') addSnFromInput('batchSnScanInput','batchSnBulkInput','batchSnCount');
+      if(id==='handoverSnScanInput') addSnFromInput('handoverSnScanInput','handoverSnBulkInput','handoverSnCount');
+    }
+  });
+});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}
+</script>
+</body>
+</html>

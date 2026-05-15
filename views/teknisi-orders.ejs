@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Order Saya • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+  <style>
+    .order-top{display:flex;align-items:center;gap:14px;padding:18px 2px 12px;position:sticky;top:0;background:#f4fbff;z-index:30}.order-top>a{width:46px;height:46px;border-radius:18px;background:#fff;border:1px solid #d9eefc;display:grid;place-items:center;text-decoration:none;font-size:1.65rem;font-weight:950;color:#0b3f82;box-shadow:0 12px 28px rgba(8,47,99,.08)}.order-top h1{font-size:1.35rem;line-height:1;font-weight:950;letter-spacing:-.055em;color:#071f3c}.order-top p{font-size:.72rem;color:#7892a8;font-weight:800;margin-top:5px}.order-summary{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin:6px 0 14px}.order-summary-card{background:linear-gradient(135deg,#0f5aa6,#0ea5e9);color:#fff;border-radius:24px;padding:16px;box-shadow:0 20px 40px rgba(14,165,233,.18);min-height:106px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.order-summary-card:after{content:'';position:absolute;right:-34px;top:-28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16)}.order-summary-card.alt{background:#fff;color:#071f3c;border:1px solid #d9eefc;box-shadow:0 14px 30px rgba(8,47,99,.06)}.order-summary-card small{font-size:.64rem;font-weight:950;text-transform:uppercase;letter-spacing:.09em;opacity:.78}.order-summary-card b{font-size:2rem;line-height:1;font-weight:950;letter-spacing:-.07em}.order-summary-card span{font-size:.7rem;font-weight:800;opacity:.82;line-height:1.35}.order-tabs{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 10px;margin-bottom:2px}.order-tabs::-webkit-scrollbar{display:none}.order-tab{flex:0 0 auto;background:#fff;border:1px solid #d9eefc;border-radius:999px;text-decoration:none;color:#0b3f82;font-weight:950;font-size:.76rem;padding:10px 13px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 22px rgba(8,47,99,.05)}.order-tab.on{background:#0f5aa6;color:#fff;border-color:#0f5aa6}.order-tab em{font-style:normal;min-width:22px;height:22px;border-radius:999px;background:#eef9ff;color:#0f5aa6;display:grid;place-items:center;font-size:.68rem;font-weight:950}.order-tab.on em{background:rgba(255,255,255,.18);color:#fff}.order-filter{background:#fff;border:1px solid #d9eefc;border-radius:24px;padding:12px;margin:0 0 14px;box-shadow:0 16px 34px rgba(8,47,99,.06);display:grid;grid-template-columns:1fr auto;gap:9px}.order-filter select{width:100%;border:1.5px solid #d9eefc;background:#f8fcff;border-radius:16px;padding:12px 13px;font-family:inherit;font-size:16px;font-weight:900;color:#09213f}.order-filter button{border:0;background:#0f5aa6;color:#fff;border-radius:16px;padding:0 16px;font-family:inherit;font-weight:950;font-size:.82rem}.order-group-label{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 10px}.order-group-label h2{font-size:.95rem;font-weight:950;letter-spacing:-.035em;color:#071f3c}.order-group-label p{font-size:.68rem;font-weight:800;color:#7892a8}.order-list{display:grid;gap:12px;padding-bottom:12px}.order-card{background:#fff;border:1px solid #d9eefc;border-radius:28px;padding:16px;box-shadow:0 18px 36px rgba(8,47,99,.07);position:relative;overflow:hidden}.order-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--stage,#0ea5e9)}.order-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.order-code{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#eff9ff;border:1px solid #d9eefc;color:#0f5aa6;padding:6px 10px;font-size:.68rem;font-weight:950;letter-spacing:.04em}.order-stage{border-radius:999px;padding:6px 10px;font-size:.68rem;font-weight:950;white-space:nowrap}.order-stage.new{background:#eff6ff;color:#0f5aa6}.order-stage.run{background:#fff7ed;color:#c2410c}.order-stage.done{background:#ecfdf5;color:#047857}.order-stage.hold{background:#fff1f2;color:#be123c}.order-name{font-size:1rem;font-weight:950;letter-spacing:-.04em;color:#071f3c;margin-bottom:6px}.order-meta{display:grid;gap:4px;color:#6b7f91;font-weight:750;font-size:.75rem;line-height:1.35}.order-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;margin-top:14px}.order-actions a{border-radius:17px;padding:12px 10px;text-decoration:none;font-size:.78rem;font-weight:950;display:flex;align-items:center;justify-content:center;gap:7px}.order-actions .map{background:#f0f9ff;color:#0f5aa6;border:1px solid #d9eefc}.order-actions .update{background:#0f5aa6;color:#fff;box-shadow:0 12px 28px rgba(15,90,166,.18)}.order-card.is-done{opacity:.82}.order-card.is-done .update{background:#ecfdf5;color:#047857;box-shadow:none;border:1px solid #bbf7d0}.order-empty{background:#fff;border:1px dashed #b7dff7;border-radius:28px;padding:24px;text-align:center;color:#7892a8;font-weight:800;line-height:1.5}.order-empty b{display:block;color:#071f3c;font-size:1rem;margin-bottom:4px}.field-shell{padding-bottom:108px}@media(max-width:390px){.order-summary{grid-template-columns:1fr}.order-actions{grid-template-columns:1fr}.order-filter{grid-template-columns:1fr}.order-filter button{padding:13px}}
+  </style>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="order-top">
+    <a href="/teknisi/home">‹</a>
+    <div><h1>Order Saya</h1><p>Fokus ke tugas aktif dulu. Selesai dipisah supaya tidak membingungkan.</p></div>
+  </header>
+
+  <% if(typeof error !== 'undefined' && error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% const c = (...keys) => keys.reduce((sum,k)=>sum + Number((statusCounts && statusCounts[k]) || 0), 0); %>
+  <% const activeTotal = c('OPEN','DIKIRIM','DITERIMA','JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI','ESKALASI'); %>
+  <% const newTotal = c('OPEN','DIKIRIM','DITERIMA'); %>
+  <% const runTotal = c('JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI'); %>
+  <% const doneTotal = c('SELESAI'); %>
+
+  <section class="order-summary">
+    <div class="order-summary-card">
+      <small>Tugas aktif</small>
+      <b><%= activeTotal %></b>
+      <span>Belum selesai / masih perlu ditangani teknisi.</span>
+    </div>
+    <div class="order-summary-card alt">
+      <small>Selesai</small>
+      <b><%= doneTotal %></b>
+      <span>Disimpan di tab Selesai.</span>
+    </div>
+  </section>
+
+  <% const currentMode = mode || (status ? 'custom' : 'aktif'); %>
+  <nav class="order-tabs">
+    <a class="order-tab <%= currentMode==='aktif' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=aktif">Aktif <em><%= activeTotal %></em></a>
+    <a class="order-tab <%= currentMode==='baru' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=baru">Baru <em><%= newTotal %></em></a>
+    <a class="order-tab <%= currentMode==='proses' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=proses">Dikerjakan <em><%= runTotal %></em></a>
+    <a class="order-tab <%= currentMode==='kendala' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=kendala">Kendala <em><%= c('ESKALASI') %></em></a>
+    <a class="order-tab <%= currentMode==='selesai' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=selesai">Selesai <em><%= doneTotal %></em></a>
+    <a class="order-tab <%= currentMode==='semua' && !status ? 'on' : '' %>" href="/teknisi/orders?mode=semua">Semua <em><%= activeTotal + doneTotal + c('BATAL') %></em></a>
+  </nav>
+
+  <form class="order-filter" method="GET">
+    <select name="status">
+      <option value="">Filter status detail</option>
+      <% ['OPEN','DIKIRIM','DITERIMA','JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI','SELESAI','ESKALASI','BATAL'].forEach(st=>{ %>
+        <option value="<%= st %>" <%= status===st?'selected':'' %>><%= orderStatusLabel(st) %></option>
+      <% }) %>
+    </select>
+    <button type="submit">Terapkan</button>
+  </form>
+
+  <div class="order-group-label">
+    <h2><%= status ? orderStatusLabel(status) : (currentMode==='baru' ? 'Order Baru' : currentMode==='proses' ? 'Sedang Dikerjakan' : currentMode==='kendala' ? 'Perlu Bantuan' : currentMode==='selesai' ? 'Order Selesai' : currentMode==='semua' ? 'Semua Order' : 'Order Aktif') %></h2>
+    <p><%= orders.length %> order tampil</p>
+  </div>
+
+  <% const stageClass = (st) => ['OPEN','DIKIRIM','DITERIMA'].includes(st) ? 'new' : (['JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI'].includes(st) ? 'run' : (st==='SELESAI' ? 'done' : (st==='ESKALASI' ? 'hold' : 'new'))); %>
+  <% const stageColor = (st) => ['OPEN','DIKIRIM','DITERIMA'].includes(st) ? '#0ea5e9' : (['JALAN','ON_SITE','PROSES','MENUNGGU_AKTIVASI'].includes(st) ? '#f97316' : (st==='SELESAI' ? '#10b981' : (st==='ESKALASI' ? '#ef4444' : '#94a3b8'))); %>
+  <% const actionText = (st) => ['OPEN','DIKIRIM','DITERIMA'].includes(st) ? 'Mulai Update' : (st==='JALAN' ? 'Update Tiba' : (st==='SELESAI' ? 'Lihat Detail' : 'Lanjutkan')); %>
+
+  <section class="order-list">
+    <% orders.forEach(o => { const st = o.status || 'OPEN'; %>
+      <article class="order-card <%= st==='SELESAI' ? 'is-done' : '' %>" style="--stage:<%= stageColor(st) %>">
+        <div class="order-card-head">
+          <div class="order-code"><%= o.kode_order %></div>
+          <span class="order-stage <%= stageClass(st) %>"><%= orderStatusLabel(st) %></span>
+        </div>
+        <h3 class="order-name"><%= o.nama %></h3>
+        <div class="order-meta">
+          <div>☎ <%= o.no_hp || '-' %> • <%= o.area || 'Area belum diisi' %></div>
+          <div>📍 <%= o.alamat || '-' %></div>
+          <% if(o.jadwal_pemasangan){ %><div>🗓️ Jadwal: <%= formatTgl(o.jadwal_pemasangan) %></div><% } %>
+        </div>
+        <div class="order-actions">
+          <% if(o.maps_url || (o.latitude && o.longitude)){ %>
+            <a href="<%= o.maps_url || `https://www.google.com/maps?q=${o.latitude},${o.longitude}` %>" class="map native-map-link" data-map-link data-url="<%= o.maps_url || '' %>" data-lat="<%= o.latitude || '' %>" data-lng="<%= o.longitude || '' %>" data-label="<%= o.nama %>">Maps</a>
+          <% } else { %>
+            <a href="/teknisi/maps" class="map">Cek Maps</a>
+          <% } %>
+          <a href="/teknisi/orders/<%= o.id %>" class="update"><%= actionText(st) %></a>
+        </div>
+      </article>
+    <% }) %>
+    <% if(!orders.length){ %><div class="order-empty"><b>Order belum ada di kategori ini.</b>Coba buka tab lain seperti Aktif, Baru, Dikerjakan, atau Selesai.</div><% } %>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a class="on" href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

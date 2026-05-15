@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Starlite — Profil <%= pelanggan.nama %></title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <%- include('_style') %>
+    <style>
+        .profile-grid{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start;}
+        .profile-card{position:sticky;top:80px;}
+        .pf-avatar{width:60px;height:60px;border-radius:16px;background:var(--blue-600);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:white;margin-bottom:14px;}
+        .pf-name{font-size:1.1rem;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+        .pf-id{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--blue-600);font-weight:600;margin-bottom:14px;}
+        .pf-info-row{display:flex;align-items:flex-start;gap:9px;font-size:.8rem;color:var(--text-2);margin-bottom:8px;}
+        .pf-info-icon{flex-shrink:0;font-size:.9rem;margin-top:1px;}
+        .stat-mini-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+        .sm-box{background:var(--bg);border-radius:9px;padding:10px;}
+        .sm-box-label{font-size:.62rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+        .sm-box-val{font-size:1.3rem;font-weight:800;letter-spacing:-.5px;}
+        .prio{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:.65rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
+        .prio-low{background:#ecfdf5;color:#047857;}.prio-medium{background:#eff6ff;color:var(--blue-600);}.prio-high{background:#fff7ed;color:#c2410c;}.prio-critical{background:#fff1f2;color:#be123c;}
+        @media(max-width:880px){.profile-grid{grid-template-columns:1fr;}.profile-card{position:static;}}
+    </style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'pelanggan', adminRole, adminNama }) %>
+
+<div class="main">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <button class="ham-btn" onclick="toggleSb()">☰</button>
+            <a href="/admin/pelanggan" class="btn-ghost">← Kembali ke Pelanggan</a>
+        </div>
+        <div style="font-size:.85rem;font-weight:700;">Profil <span style="color:var(--blue-600)"><%= pelanggan.id_vryx %></span></div>
+        <div class="top-right">
+            <div class="top-theme">
+                <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+                <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="profile-grid">
+            <!-- PROFIL CARD -->
+            <div class="card profile-card">
+                <div style="padding:22px;">
+                    <div class="pf-avatar"><%= pelanggan.nama[0].toUpperCase() %></div>
+                    <div class="pf-name"><%= pelanggan.nama %></div>
+                    <div class="pf-id">Internal: <%= pelanggan.id_vryx %></div><div class="pf-id" style="color:<%= pelanggan.id_pelanggan_starlite ? 'var(--green)' : '#be123c' %>">ID Resmi: <%= pelanggan.id_pelanggan_starlite || 'Belum ada' %></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">📱</span><span><%= pelanggan.no_hp||'-' %></span></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">📍</span><span><%= pelanggan.alamat||'-' %></span></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">📅</span><span>Daftar <%= pelanggan.tanggal_daftar %></span></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">✉️</span><span><%= pelanggan.email||'-' %></span></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">📦</span><span>Paket: <%= pelanggan.paket_layanan||'-' %> / <%= formatRupiah(pelanggan.harga_bulanan || 100000) %></span></div>
+                    <div class="pf-info-row"><span class="pf-info-icon">🏷️</span><span>Status: <%= customerStatusLabel(pelanggan) %></span></div>
+                    <% if(pelanggan.patokan){ %><div class="pf-info-row"><span class="pf-info-icon">🧭</span><span><%= pelanggan.patokan %></span></div><% } %>
+                    <% if(pelanggan.maps_url){ %><div class="pf-info-row"><span class="pf-info-icon">🗺️</span><a href="<%= pelanggan.maps_url %>" target="_blank" style="color:var(--blue-600);text-decoration:none;font-weight:700;">Buka Google Maps</a></div><% } %>
+                    
+                    <% if(typeof pesan !== 'undefined' && pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+                    <% if(typeof error !== 'undefined' && error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+                    <% if(['superadmin','administrator'].includes(adminRole)){ %>
+                    <form action="/admin/pelanggan/<%= pelanggan.id_vryx %>/id-resmi" method="POST" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="fg"><label>ID Resmi Starlite</label><input name="id_pelanggan_starlite" value="<%= pelanggan.id_pelanggan_starlite || '' %>" placeholder="STL-xxxxxx / kosongkan jika belum ada"></div>
+                        <button class="btn-save" type="submit" style="width:100%">Simpan ID Resmi</button>
+                    </form>
+                    <% } %>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+                        <% if(pelanggan.foto_rumah_signed_url){ %><a class="btn-ghost" href="<%= pelanggan.foto_rumah_signed_url %>" target="_blank" style="justify-content:center;">🏠 Foto Rumah</a><% } %>
+                        <% if(pelanggan.foto_ktp_signed_url){ %><a class="btn-ghost" href="<%= pelanggan.foto_ktp_signed_url %>" target="_blank" style="justify-content:center;">🪪 Foto KTP</a><% } %>
+                    </div>
+
+                    <%
+                        const totalT=tikets.length;
+                        const pendingT=tikets.filter(t=>t.status==='Pending').length;
+                        const prosesT=tikets.filter(t=>t.status==='Proses').length;
+                        const selesaiT=tikets.filter(t=>t.status==='Selesai').length;
+                    %>
+                    <div class="stat-mini-row">
+                        <div class="sm-box"><div class="sm-box-label">Total</div><div class="sm-box-val"><%= totalT %></div></div>
+                        <div class="sm-box"><div class="sm-box-label">Selesai</div><div class="sm-box-val" style="color:var(--green)"><%= selesaiT %></div></div>
+                        <div class="sm-box"><div class="sm-box-label">Pending</div><div class="sm-box-val" style="color:var(--yellow)"><%= pendingT %></div></div>
+                        <div class="sm-box"><div class="sm-box-label">Proses</div><div class="sm-box-val" style="color:var(--blue-600)"><%= prosesT %></div></div>
+                    </div>
+                    <div style="margin-top:14px;">
+                        <a href="https://wa.me/<%= (pelanggan.no_hp||'').replace(/\D/g,'').replace(/^0/,'62') %>" target="_blank" class="btn-full" style="background:#25d366;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.8rem;">📱 WhatsApp</a>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <form action="/admin/pelanggan/hapus/<%= pelanggan.id_vryx %>" method="POST" onsubmit="return confirm('Hapus pelanggan ini beserta semua tiketnya?')">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn-danger" style="width:100%;">🗑 Hapus Pelanggan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIKET LIST -->
+            <div class="card">
+                <div class="ch">
+                    <div><div class="ch-title">🎫 Riwayat Tiket</div><div class="ch-sub"><%= totalT %> tiket total</div></div>
+                </div>
+                <% if(tikets.length===0){ %>
+                <div class="empty-state"><div class="ei">📭</div><p>Pelanggan ini belum pernah membuat tiket.</p></div>
+                <% } else { %>
+                <div class="tscroll">
+                    <table class="tbl">
+                        <thead><tr><th>#</th><th>ID Tiket</th><th>Keluhan</th><th>Prioritas</th><th>Status</th><th>SLA</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                        <tbody>
+                        <% tikets.forEach((t,i)=>{ %>
+                        <tr>
+                            <td style="color:var(--text-3);font-size:.7rem;"><%= i+1 %></td>
+                            <td><span style="font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--blue-600);font-weight:600;">#<%= t.id %></span></td>
+                            <td style="max-width:220px;color:var(--text-2);font-size:.8rem;"><div style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;"><%= t.keluhan %></div></td>
+                            <td><span class="prio prio-<%= t.prioritas.toLowerCase() %>"><%= t.prioritas %></span></td>
+                            <td><span class="badge badge-<%= t.status.toLowerCase().replace(/\s/g,'-') %>"><%= t.status %></span></td>
+                            <td>
+                                <% if(t.sla_status==='overdue'){ %><span style="font-size:.63rem;background:#be123c;color:white;border-radius:4px;padding:2px 6px;font-weight:800;">OD</span>
+                                <% } else if(t.sla_status==='critical'){ %><span style="font-size:.63rem;color:#be123c;font-weight:700;">URGENT</span>
+                                <% } else if(t.sla_status==='warning'){ %><span style="font-size:.63rem;color:#c2410c;font-weight:700;">SEGERA</span>
+                                <% } else if(t.status!=='Selesai'){ %><span style="font-size:.63rem;color:var(--text-3);">OK</span>
+                                <% } else { %><span style="font-size:.63rem;color:var(--green);">✓</span><% } %>
+                            </td>
+                            <td class="tc-date"><%= t.tanggal %></td>
+                            <td><a href="/admin/tiket/<%= t.id %>" class="btn-ghost" style="padding:4px 10px;font-size:.72rem;">Detail</a></td>
+                        </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+    function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+    function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');document.getElementById('btnLight').classList.toggle('on',t==='light');document.getElementById('btnDark').classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t);}
+    (function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark');})();
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

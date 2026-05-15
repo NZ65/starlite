@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Starlite Admin — Activity Log</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<%- include('_style') %>
+<style>
+.log-wrap{display:grid;grid-template-columns:1fr;gap:12px}.log-item{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1.5px solid var(--border);border-radius:15px;padding:14px 16px;box-shadow:0 10px 28px rgba(8,47,99,.045);animation:fadeUp .35s ease both}.log-icon{width:34px;height:34px;border-radius:10px;background:var(--blue-50);color:var(--blue-700);display:flex;align-items:center;justify-content:center;flex-shrink:0}.log-title{font-size:.86rem;font-weight:800;color:var(--text-1)}.log-meta{font-size:.72rem;color:var(--text-3);margin-top:3px}.log-desc{font-size:.78rem;color:var(--text-2);margin-top:6px;line-height:1.6}.log-chip{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:.65rem;font-weight:700;color:var(--text-2);margin-left:5px}@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'activity', adminRole, adminNama }) %>
+<div class="main">
+  <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ham-btn" onclick="toggleSb()">☰</button><nav class="top-left"><a class="top-link" href="/admin">Dashboard</a><a class="top-link on" href="/admin/activity">Activity Log</a></nav></div><div class="top-right"><button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button><button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button></div></div>
+  <div class="content">
+    <div class="card" style="margin-bottom:18px"><div class="ch"><div><div class="ch-title">🧾 Activity Log</div><div class="ch-sub">200 aktivitas terakhir dari dashboard Starlite</div></div></div></div>
+    <div class="log-wrap">
+      <% if(!activities.length){ %><div class="empty-state"><div class="ei">🧾</div><p>Belum ada aktivitas tercatat.</p></div><% } %>
+      <% activities.forEach((a,i)=>{ const icon = a.action?.includes('delete')?'🗑':a.action?.includes('export')?'⬇':a.action?.includes('upload')?'📎':a.action?.includes('customer')?'👥':a.action?.includes('template')?'📝':'🎫'; %>
+      <div class="log-item" style="animation-delay:<%= Math.min(i*25,250) %>ms">
+        <div class="log-icon"><%= icon %></div>
+        <div style="flex:1">
+          <div class="log-title"><%= a.action %><span class="log-chip"><%= a.entity_type || '-' %></span><% if(a.entity_id){ %><span class="log-chip"><%= a.entity_id %></span><% } %></div>
+          <div class="log-meta">@<%= a.actor_user || 'public/system' %> · <%= a.actor_role || '-' %> · <%= a.created_at %></div>
+          <% if(a.description){ %><div class="log-desc"><%= a.description %></div><% } %>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<script>function toggleSb(){sb.classList.toggle('open');overlay.classList.toggle('show')}function closeSb(){sb.classList.remove('open');overlay.classList.remove('show')}function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');btnLight.classList.toggle('on',t==='light');btnDark.classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t)}(function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark')})();</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

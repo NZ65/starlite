@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Starlite — Tiket #<%= tiket.id %></title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <%- include('_style') %>
+    <style>
+        .detail-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+        .info-box{background:var(--bg);border-radius:10px;padding:12px 14px;}
+        .info-box-label{font-size:.62rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+        .info-box-val{font-size:.83rem;font-weight:600;color:var(--text-1);}
+        .keluhan-box{background:var(--bg);border-radius:10px;padding:15px;font-size:.83rem;color:var(--text-2);line-height:1.7;margin-bottom:18px;}
+
+        /* TIMELINE */
+        .timeline{padding:0 18px 18px;}
+        .tl-item{display:flex;gap:12px;position:relative;padding-bottom:16px;}
+        .tl-item:last-child{padding-bottom:0;}
+        .tl-item::before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:1.5px;background:var(--border);}
+        .tl-item:last-child::before{display:none;}
+        .tl-dot{width:24px;height:24px;border-radius:50%;background:var(--dc);border:2px solid var(--white);box-shadow:0 0 0 2px var(--dc);display:flex;align-items:center;justify-content:center;font-size:.65rem;flex-shrink:0;margin-top:2px;}
+        .tl-title{font-size:.8rem;font-weight:700;color:var(--text-1);margin-bottom:2px;}
+        .tl-sub{font-size:.7rem;color:var(--text-3);}
+        .tl-note{font-size:.75rem;color:var(--text-2);background:var(--bg);border-radius:7px;padding:7px 10px;margin-top:6px;border-left:2px solid var(--border);}
+
+        /* KOMENTAR */
+        .kom-item{padding:13px 18px;border-bottom:1px solid var(--border);}
+        .kom-item:last-child{border-bottom:none;}
+        .kom-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+        .kom-av{width:26px;height:26px;border-radius:7px;background:var(--blue-600);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:white;flex-shrink:0;}
+        .kom-user{font-size:.77rem;font-weight:700;}
+        .kom-time{font-size:.66rem;color:var(--text-3);margin-left:auto;}
+        .kom-isi{font-size:.8rem;color:var(--text-2);line-height:1.6;}
+
+        /* ATTACHMENT */
+        .attachment-box{background:var(--bg);border:1.5px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s;}
+        .attachment-box:hover{border-color:var(--blue-400);background:var(--blue-50);}
+        .attachment-preview{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+        .attachment-icon{font-size:1.4rem;flex-shrink:0;}
+        .attachment-name{font-size:.8rem;font-weight:600;color:var(--blue-600);text-decoration:none;}
+        .attachment-name:hover{text-decoration:underline;}
+
+        /* TEMPLATE DROPDOWN */
+        .template-select{width:100%;padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;color:var(--text-1);outline:none;margin-bottom:8px;cursor:pointer;}
+        .template-select:focus{border-color:var(--blue-400);}
+
+        .prio{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:.65rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
+        .prio-low{background:#ecfdf5;color:#047857;}.prio-medium{background:#eff6ff;color:var(--blue-600);}.prio-high{background:#fff7ed;color:#c2410c;}.prio-critical{background:#fff1f2;color:#be123c;}
+        .sla-overdue{background:#be123c;color:white;border-radius:6px;padding:2px 8px;font-size:.65rem;font-weight:800;}
+        .sla-crit{background:#fff1f2;color:#be123c;border-radius:6px;padding:2px 8px;font-size:.65rem;font-weight:800;}
+        .sla-warn{background:#fff7ed;color:#c2410c;border-radius:6px;padding:2px 8px;font-size:.65rem;font-weight:800;}
+
+        @media(max-width:900px){.detail-grid{grid-template-columns:1fr;}.info-grid{grid-template-columns:1fr 1fr;}}
+        @media(max-width:480px){.info-grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body id="body-root">
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'dashboard', adminRole, adminNama }) %>
+
+<div class="main">
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <button class="ham-btn" onclick="toggleSb()">☰</button>
+            <a href="/admin" class="btn-ghost">← Dashboard</a>
+        </div>
+        <div style="font-size:.85rem;font-weight:700;">Tiket <span style="color:var(--blue-600);">#<%= tiket.id %></span></div>
+        <div class="top-right">
+            <div class="top-theme">
+                <button class="top-theme-btn on" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+                <button class="top-theme-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="detail-grid">
+            <!-- LEFT -->
+            <div style="display:flex;flex-direction:column;gap:18px;">
+
+                <!-- INFO TIKET -->
+                <div class="card">
+                    <div class="ch">
+                        <div>
+                            <div class="ch-title">🎫 Tiket #<%= tiket.id %></div>
+                            <div class="ch-sub"><%= tiket.tanggal %></div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span class="badge badge-<%= tiket.status.toLowerCase() %>"><%= tiket.status %></span>
+                            <span class="prio prio-<%= tiket.prioritas.toLowerCase() %>"><%= tiket.prioritas %></span>
+                            <% if(tiket.sla_overdue){ %><span class="sla-overdue">OVERDUE</span>
+                            <% }else if(tiket.sla_status==='critical'){ %><span class="sla-crit">⏰ URGENT</span>
+                            <% }else if(tiket.sla_status==='warning'){ %><span class="sla-warn">⏳ SEGERA</span><% } %>
+                            <% if(tiket.assigned_to){ %>
+                            <span style="background:var(--blue-50);color:var(--blue-600);border-radius:6px;padding:2px 9px;font-size:.68rem;font-weight:700;">@<%= tiket.assigned_to %></span>
+                            <% } %>
+                        </div>
+                    </div>
+                    <div style="padding:18px;">
+                        <div class="info-grid">
+                            <div class="info-box">
+                                <div class="info-box-label">ID Pelanggan</div>
+                                <div class="info-box-val" style="font-family:'JetBrains Mono',monospace;color:var(--blue-600)"><%= tiket.id_vryx %></div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-box-label">Nama</div>
+                                <div class="info-box-val"><%= tiket.nama %></div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-box-label">No. HP</div>
+                                <div class="info-box-val"><%= tiket.no_hp||'-' %></div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-box-label">SLA Deadline</div>
+                                <div class="info-box-val" style="color:<%= tiket.sla_overdue?'var(--red)':'var(--text-1)' %>"><%= tiket.sla_deadline_fmt %></div>
+                            </div>
+                        </div>
+
+                        <div style="font-size:.63rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;">Keluhan</div>
+                        <div class="keluhan-box"><%= tiket.keluhan %></div>
+
+                        <% if(tiket.attachment_signed_url){ %>
+                        <div style="font-size:.63rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;">Lampiran</div>
+                        <div class="attachment-preview">
+                            <span class="attachment-icon">📎</span>
+                            <div>
+                                <a href="<%= tiket.attachment_signed_url %>" target="_blank" class="attachment-name"><%= tiket.attachment_name||'Lihat Lampiran' %></a>
+                                <div style="font-size:.68rem;color:var(--text-3);margin-top:2px;">Klik untuk buka</div>
+                            </div>
+                        </div>
+                        <% } %>
+
+                        <% if(tiket.alamat){ %>
+                        <div style="font-size:.63rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin:14px 0 6px;">Alamat</div>
+                        <div style="font-size:.81rem;color:var(--text-2);line-height:1.6;"><%= tiket.alamat %></div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- TIMELINE TIKET -->
+                <div class="card">
+                    <div class="ch"><div><div class="ch-title">🧭 Timeline Tiket</div><div class="ch-sub"><%= timeline.length %> aktivitas tercatat</div></div></div>
+                    <% if(timeline.length===0){ %>
+                    <div class="empty-state" style="padding:28px;"><div class="ei" style="font-size:1.6rem;">📋</div><p>Belum ada aktivitas.</p></div>
+                    <% }else{ %>
+                    <div class="timeline" style="padding-top:14px;">
+                        <% timeline.forEach(item=>{ %>
+                        <div class="tl-item">
+                            <div class="tl-dot" style="--dc:<%= item.type==='create'?'var(--blue-500)':item.type==='comment'?'#7c3aed':item.type==='upload'?'var(--green)':item.title.includes('Selesai')?'var(--green)':'var(--blue-500)' %>"><%= item.icon %></div>
+                            <div style="flex:1;">
+                                <div class="tl-title"><%= item.title %> <span style="font-size:.68rem;font-weight:400;color:var(--text-3);margin-left:5px;">oleh @<%= item.actor %></span></div>
+                                <div class="tl-sub"><%= item.date_fmt %></div>
+                                <% if(item.note){ %><div class="tl-note"><%= item.note %></div><% } %>
+                            </div>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </div>
+
+                <!-- KOMENTAR INTERNAL -->
+                <div class="card">
+                    <div class="ch"><div><div class="ch-title">💬 Catatan Internal</div><div class="ch-sub">Hanya terlihat admin</div></div></div>
+                    <% if(komentar.length===0){ %>
+                    <div style="text-align:center;padding:20px;color:var(--text-3);font-size:.79rem;">Belum ada catatan.</div>
+                    <% }else{ %>
+                    <% komentar.forEach(k=>{ %>
+                    <div class="kom-item">
+                        <div class="kom-header">
+                            <div class="kom-av"><%= k.admin_user[0].toUpperCase() %></div>
+                            <span class="kom-user">@<%= k.admin_user %></span>
+                            <span class="kom-time"><%= k.created_at %></span>
+                        </div>
+                        <div class="kom-isi"><%= k.isi %></div>
+                    </div>
+                    <% }) %>
+                    <% } %>
+
+                    <div style="padding:14px 16px;border-top:1px solid var(--border);">
+                        <!-- Template Autofill -->
+                        <% if(templates && templates.length > 0){ %>
+                        <select class="template-select" id="tplSelect" onchange="autofillTemplate(this.value)">
+                            <option value="">📋 Pilih template balasan...</option>
+                            <% templates.forEach(t=>{ %>
+                            <option value="<%= t.id %>"><%= t.judul %></option>
+                            <% }) %>
+                        </select>
+                        <% } %>
+                        <form action="/admin/tiket/<%= tiket.id %>/komentar" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <div class="fg" style="margin-bottom:8px;">
+                                <textarea id="komInput" name="isi" placeholder="Tambah catatan internal..." style="min-height:80px;" required></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width:100%;padding:9px;">Tambah Catatan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: UPDATE + UPLOAD -->
+            <div style="display:flex;flex-direction:column;gap:18px;">
+
+                <!-- UPDATE STATUS -->
+                <div class="card" style="position:sticky;top:80px;">
+                    <div class="ch"><div><div class="ch-title">✏️ Update Tiket</div></div></div>
+                    <div style="padding:18px;">
+                        <form action="/admin/update/<%= tiket.id %>" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="hidden" name="from_tiket" value="1">
+                            <div class="fg">
+                                <label>Status</label>
+                                <select name="status">
+                                    <% const statusChoices = adminRole === 'teknisi' ? ['Proses','Dalam Perjalanan','On Site','Eskalasi','Selesai'] : ['Pending','Proses','Dalam Perjalanan','On Site','Eskalasi','Selesai','Dibatalkan']; %>
+                                    <% statusChoices.forEach(st=>{ %>
+                                    <option value="<%= st %>" <%=tiket.status===st?'selected':''%>><%= st==='Pending'?'⏳ ':st==='Proses'?'⚙️ ':st==='Dalam Perjalanan'?'🚗 ':st==='On Site'?'📍 ':st==='Eskalasi'?'⚠️ ':st==='Selesai'?'✅ ':'✖ ' %><%= st %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <% if(adminRole !== 'teknisi'){ %>
+                            <div class="fg">
+                                <label>Assign ke Petugas</label>
+                                <select name="assigned_to">
+                                    <option value="">— Tidak diassign</option>
+                                    <% adminUsers.forEach(u=>{ %>
+                                    <option value="<%= u.username %>" <%=tiket.assigned_to===u.username?'selected':''%>>
+                                        <%= u.nama||u.username %>
+                                    </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="fg">
+                                <label>SLA Deadline</label>
+                                <input type="datetime-local" name="sla_deadline" value="<%= tiket.sla_deadline_input %>">
+                                <div style="font-size:.68rem;color:var(--text-3);margin-top:4px;">Ubah jika perlu memperpanjang/mempercepat deadline.</div>
+                            </div>
+                            <% } %>
+                            <div class="fg">
+                                <label>Catatan Perubahan</label>
+                                <textarea name="catatan" placeholder="Opsional..." style="min-height:70px;"></textarea>
+                            </div>
+                            <button type="submit" class="btn-full">Simpan Perubahan</button>
+                        </form>
+                    </div>
+
+                    <!-- UPLOAD ATTACHMENT -->
+                    <div style="padding:0 18px 18px;">
+                        <div style="height:1px;background:var(--border);margin-bottom:16px;"></div>
+                        <div style="font-size:.65rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Upload Lampiran</div>
+                        <form action="/admin/tiket/<%= tiket.id %>/upload?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <label class="attachment-box" for="fileInput">
+                                <div style="font-size:1.6rem;margin-bottom:6px;">📎</div>
+                                <div style="font-size:.8rem;font-weight:600;color:var(--text-2);">Klik untuk pilih file</div>
+                                <div style="font-size:.7rem;color:var(--text-3);margin-top:3px;">JPG, PNG, PDF • Max 5MB</div>
+                                <input type="file" id="fileInput" name="attachment" accept="image/*,.pdf" style="display:none;" onchange="showFileName(this)">
+                            </label>
+                            <div id="fileNameShow" style="font-size:.75rem;color:var(--blue-600);margin-top:6px;display:none;"></div>
+                            <button type="submit" class="btn-full" style="margin-top:10px;">Upload File</button>
+                        </form>
+                    </div>
+
+                    <!-- INFO PELANGGAN -->
+                    <div style="padding:0 18px 18px;">
+                        <div style="height:1px;background:var(--border);margin-bottom:16px;"></div>
+                        <div style="font-size:.65rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Pelanggan</div>
+                        <div style="font-size:.82rem;font-weight:700;margin-bottom:3px;"><%= tiket.nama %></div>
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--text-3);margin-bottom:6px;"><%= tiket.id_vryx %></div>
+                        <div style="font-size:.78rem;color:var(--text-2);margin-bottom:10px;">📱 <%= tiket.no_hp||'-' %></div>
+                        <div style="display:flex;gap:6px;">
+                            <a href="/admin/pelanggan/<%= tiket.id_vryx %>" class="btn-ghost" style="flex:1;justify-content:center;font-size:.74rem;">Profil →</a>
+                            <a href="https://wa.me/<%= (tiket.no_hp||'').replace(/\D/g,'').replace(/^0/,'62') %>" target="_blank" class="btn-ghost" style="flex:1;justify-content:center;font-size:.74rem;">📱 WA</a>
+                        </div>
+                    </div>
+
+                    <% if(adminRole !== 'teknisi'){ %>
+                    <!-- HAPUS -->
+                    <div style="padding:0 18px 18px;">
+                        <div style="height:1px;background:var(--border);margin-bottom:14px;"></div>
+                        <form action="/admin/hapus/<%= tiket.id %>" method="POST" onsubmit="return confirm('Hapus tiket ini?')">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn-danger" style="width:100%;">🗑 Hapus Tiket</button>
+                        </form>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSb(){document.getElementById('sb').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+    function closeSb(){document.getElementById('sb').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+    function setTheme(t){document.getElementById('body-root').classList.toggle('dark',t==='dark');document.getElementById('btnLight').classList.toggle('on',t==='light');document.getElementById('btnDark').classList.toggle('on',t==='dark');localStorage.setItem('starlite-theme',t);}
+    (function(){const t=localStorage.getItem('starlite-theme')||'light';if(t==='dark')setTheme('dark');})();
+
+    function showFileName(input){
+        const el=document.getElementById('fileNameShow');
+        if(input.files.length){el.textContent='📎 '+input.files[0].name;el.style.display='block';}
+        else el.style.display='none';
+    }
+
+    async function autofillTemplate(id){
+        if(!id) return;
+        try{
+            const res=await fetch(`/api/template/${id}`);
+            const data=await res.json();
+            document.getElementById('komInput').value=data.isi;
+            document.getElementById('tplSelect').value='';
+        }catch(e){console.error(e);}
+    }
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body>
+</html>

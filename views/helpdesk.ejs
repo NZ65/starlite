@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id" id="html-root">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Starlite — Helpdesk N.O.C Center</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#082f63">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<%- include('_style') %>
+<style>
+.noc-shell{display:grid;gap:18px}.noc-hero{position:relative;overflow:hidden;border-radius:30px;padding:26px;background:radial-gradient(circle at 10% 0%,rgba(125,211,252,.35),transparent 30%),linear-gradient(135deg,#061f3f,#0b3f82 54%,#0ea5e9);color:white;box-shadow:0 24px 70px rgba(8,47,99,.20);animation:nocFade .45s ease both}.noc-hero:before{content:"";position:absolute;inset:-70px -80px auto auto;width:270px;height:270px;border-radius:999px;background:rgba(255,255,255,.16);filter:blur(3px);animation:nocFloat 7s ease-in-out infinite}.noc-hero:after{content:"";position:absolute;left:42%;top:-120px;width:360px;height:360px;border-radius:999px;border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 38px rgba(255,255,255,.03),0 0 0 86px rgba(255,255,255,.025);animation:nocPulse 5s ease-in-out infinite}.noc-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:stretch}.noc-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.20);font-size:.68rem;font-weight:950;letter-spacing:.09em;text-transform:uppercase}.noc-dot{width:8px;height:8px;border-radius:99px;background:#34d399;box-shadow:0 0 0 6px rgba(52,211,153,.15);animation:nocBlink 1.8s ease-in-out infinite}.noc-title{font-size:2.05rem;font-weight:950;letter-spacing:-.06em;line-height:1.05;margin-top:16px;max-width:760px}.noc-title span{display:block;color:#dff5ff}.noc-sub{font-size:.92rem;line-height:1.75;color:rgba(255,255,255,.82);max-width:720px;margin-top:12px}.noc-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.noc-hero-btn{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.14);color:white;text-decoration:none;border-radius:14px;padding:10px 13px;font-weight:950;font-size:.78rem;backdrop-filter:blur(10px);cursor:pointer;font-family:inherit}.noc-hero-btn.primary{background:white;color:#0b3f82;border-color:white}.noc-live{border-radius:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:16px;backdrop-filter:blur(12px);display:flex;flex-direction:column;justify-content:space-between}.noc-live-title{font-size:.75rem;font-weight:950;color:rgba(255,255,255,.72);text-transform:uppercase;letter-spacing:.09em}.noc-live-time{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:800;letter-spacing:-.06em;margin-top:8px}.noc-live-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.noc-live-chip{padding:10px;border-radius:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13)}.noc-live-chip b{display:block;font-size:1.15rem;font-weight:950}.noc-live-chip small{display:block;font-size:.62rem;font-weight:900;color:rgba(255,255,255,.72);margin-top:3px}.noc-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.noc-stat{position:relative;overflow:hidden;min-height:122px;padding:16px;border-radius:24px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:.16s}.noc-stat:hover{transform:translateY(-2px);border-color:var(--blue-400)}.noc-stat:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--acc,#0ea5e9)}.noc-stat-icon{width:42px;height:42px;border-radius:16px;background:var(--soft,#eff6ff);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:13px}.noc-stat b{display:block;font-size:1.85rem;font-weight:950;letter-spacing:-.06em}.noc-stat small{display:block;color:var(--text-3);font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.07em;margin-top:2px}.noc-stat p{font-size:.7rem;color:var(--text-2);line-height:1.45;margin-top:8px}.noc-section{display:grid;gap:12px}.noc-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.noc-section-title{font-size:1rem;font-weight:950;letter-spacing:-.035em}.noc-section-sub{font-size:.73rem;color:var(--text-3);font-weight:750;line-height:1.45;margin-top:2px}.noc-board{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.noc-queue-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.noc-queue{border-radius:24px;padding:14px;background:var(--card);border:1.5px solid var(--border);box-shadow:var(--shadow);text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center;min-height:92px;transition:.16s}.noc-queue:hover{transform:translateY(-2px);border-color:var(--blue-400);background:var(--blue-50)}.noc-queue i{width:42px;height:42px;border-radius:16px;background:var(--soft,#eff6ff);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.2rem;flex-shrink:0}.noc-queue b{display:block;font-size:1.3rem;font-weight:950;letter-spacing:-.05em}.noc-queue span{display:block;font-size:.77rem;font-weight:950;line-height:1.2}.noc-queue small{display:block;font-size:.65rem;color:var(--text-3);font-weight:800;margin-top:4px;line-height:1.35}.noc-card{background:var(--card);border:1.5px solid var(--border);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.noc-card-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}.noc-card-title{font-size:.9rem;font-weight:950}.noc-card-sub{font-size:.68rem;color:var(--text-3);font-weight:750;margin-top:2px}.noc-list{display:grid;gap:10px;padding:14px}.noc-item{border:1.5px solid var(--border);border-radius:20px;padding:13px;background:linear-gradient(135deg,var(--card),var(--blue-50));display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.noc-item-main{min-width:0}.noc-item-kode{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:800;color:var(--blue-700)}.noc-item-name{font-size:.84rem;font-weight:950;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.noc-item-meta{font-size:.68rem;color:var(--text-3);font-weight:800;line-height:1.45;margin-top:3px}.noc-item-right{text-align:right;display:grid;gap:6px;justify-items:end}.noc-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:.62rem;font-weight:950;background:var(--blue-50);color:var(--blue-700);border:1px solid var(--border);white-space:nowrap}.noc-badge.warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}.noc-badge.danger{background:#fff1f2;color:#be123c;border-color:#fecdd3}.noc-badge.success{background:#ecfdf5;color:#047857;border-color:#bbf7d0}.noc-badge.purple{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}.noc-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.noc-action{border:1.5px solid var(--border);border-radius:24px;padding:15px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:inherit;cursor:pointer;font-family:inherit;text-align:left;min-height:116px;transition:.16s}.noc-action:hover{transform:translateY(-2px);border-color:var(--blue-400);background:var(--blue-50)}.noc-action i{width:40px;height:40px;border-radius:15px;background:var(--soft,#eff6ff);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.15rem;margin-bottom:11px}.noc-action b{display:block;font-size:.82rem;font-weight:950;line-height:1.2}.noc-action small{display:block;color:var(--text-3);font-size:.66rem;line-height:1.35;font-weight:800;margin-top:5px}.noc-activity{display:grid;gap:0;padding:4px 0}.noc-timeline-row{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border)}.noc-timeline-row:last-child{border-bottom:0}.noc-time{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:800;color:var(--text-3)}.noc-timeline-text{font-size:.78rem;font-weight:850;line-height:1.45}.noc-timeline-text small{display:block;color:var(--text-3);font-size:.66rem;font-weight:750;margin-top:2px}.noc-tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}.noc-tech{padding:13px;border-radius:18px;border:1.5px solid var(--border);background:var(--card)}.noc-tech-top{display:flex;align-items:center;gap:10px}.noc-avatar{width:36px;height:36px;border-radius:14px;background:linear-gradient(135deg,#dff5ff,#fff);border:1px solid var(--border);display:grid;place-items:center;font-size:.76rem;font-weight:950;color:var(--blue-700);flex-shrink:0}.noc-tech b{font-size:.8rem}.noc-tech small{display:block;font-size:.65rem;color:var(--text-3);font-weight:800;margin-top:2px}.noc-tech-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.noc-empty{padding:22px;text-align:center;color:var(--text-3);font-weight:800;font-size:.78rem}.noc-modal-form{display:grid;gap:14px}.noc-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.noc-mobile-title{display:flex;align-items:center;gap:10px;min-width:0}.noc-mobile-title strong{display:block;font-size:.93rem;font-weight:950;line-height:1.1}.noc-mobile-title small{display:block;font-size:.66rem;color:var(--text-3);font-weight:800;margin-top:2px}.noc-spark{position:absolute;z-index:0;right:24px;bottom:18px;display:flex;gap:8px;opacity:.33}.noc-spark span{width:4px;border-radius:99px;background:white;display:block;animation:nocBars 1.7s ease-in-out infinite}.noc-spark span:nth-child(1){height:20px}.noc-spark span:nth-child(2){height:34px;animation-delay:.1s}.noc-spark span:nth-child(3){height:25px;animation-delay:.2s}.noc-spark span:nth-child(4){height:42px;animation-delay:.3s}.noc-spark span:nth-child(5){height:28px;animation-delay:.4s}@keyframes nocFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes nocFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18px,18px) scale(1.06)}}@keyframes nocPulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.86;transform:scale(1.05)}}@keyframes nocBlink{0%,100%{opacity:1}50%{opacity:.45}}@keyframes nocBars{0%,100%{transform:scaleY(.7);opacity:.65}50%{transform:scaleY(1.25);opacity:1}}@media(max-width:1280px){.noc-hero-grid{grid-template-columns:1fr}.noc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noc-board{grid-template-columns:1fr}.noc-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noc-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overlay.show{display:block!important}}@media(max-width:760px){.top-left{display:none}.noc-hero{border-radius:24px;padding:20px}.noc-title{font-size:1.45rem}.noc-sub{font-size:.82rem}.noc-live-time{font-size:1.55rem}.noc-live-grid{grid-template-columns:repeat(2,1fr)}.noc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.noc-stat{padding:13px;min-height:112px}.noc-stat-icon{width:36px;height:36px;border-radius:14px;margin-bottom:9px}.noc-stat b{font-size:1.45rem}.noc-stat p{display:none}.noc-queue-grid{grid-template-columns:1fr}.noc-action-grid{grid-template-columns:1fr 1fr}.noc-action{min-height:104px;padding:13px}.noc-board{gap:14px}.noc-item{grid-template-columns:1fr}.noc-item-right{justify-items:start;text-align:left;grid-template-columns:auto auto;align-items:center}.noc-tech-grid{grid-template-columns:1fr}.noc-timeline-row{grid-template-columns:1fr;gap:3px}.noc-mini-grid{grid-template-columns:1fr}.topbar{padding:0 14px}.topbar .btn-add{display:none}}@media(max-width:430px){.noc-stat-grid,.noc-action-grid{grid-template-columns:1fr}.noc-live-grid{grid-template-columns:1fr}}
+
+/* v9.5.13 NOC compact balance */
+@media(max-width:1280px){.noc-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.noc-stat{min-height:108px;padding:13px;border-radius:21px}.noc-stat-icon{width:34px;height:34px;border-radius:13px;font-size:1rem;margin-bottom:8px}.noc-stat b{font-size:1.45rem}.noc-queue-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.noc-queue{min-height:82px;padding:12px;border-radius:20px}.noc-queue i{width:34px;height:34px;border-radius:13px;font-size:1rem}.noc-queue b{font-size:1.05rem}.noc-action-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.noc-action{min-height:98px;padding:12px;border-radius:20px}.noc-action i{width:34px;height:34px;border-radius:13px;font-size:1rem;margin-bottom:8px}}
+@media(max-width:760px){.noc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noc-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noc-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noc-queue small,.noc-action small{display:none}.noc-queue{align-items:center}.noc-action{min-height:82px}.noc-hero{padding:17px}.noc-title{font-size:1.32rem}.noc-sub{display:none}.noc-hero-actions{margin-top:12px}}
+@media(max-width:430px){.noc-stat-grid,.noc-queue-grid,.noc-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v9.5.15: Helpdesk mobile breathing room */
+@media(max-width:760px){
+  body.helpdesk-page .content.noc-shell{padding:10px!important;gap:10px!important}
+  body.helpdesk-page .topbar{height:56px!important;min-height:56px!important;padding:0 10px!important;gap:8px!important}
+  body.helpdesk-page .noc-mobile-title{gap:7px!important}
+  body.helpdesk-page .noc-mobile-title .api-icon{width:34px!important;height:34px!important;border-radius:13px!important;font-size:.95rem!important}
+  body.helpdesk-page .noc-mobile-title strong{font-size:.82rem!important;white-space:nowrap}
+  body.helpdesk-page .noc-mobile-title small{display:none!important}
+  body.helpdesk-page .noc-hero{padding:12px!important;border-radius:18px!important;box-shadow:0 12px 28px rgba(8,47,99,.14)!important}
+  body.helpdesk-page .noc-hero:before,body.helpdesk-page .noc-hero:after,body.helpdesk-page .noc-spark{display:none!important}
+  body.helpdesk-page .noc-hero-grid{display:block!important}
+  body.helpdesk-page .noc-kicker{font-size:.52rem!important;padding:5px 8px!important;gap:6px!important}
+  body.helpdesk-page .noc-dot{width:6px!important;height:6px!important;box-shadow:0 0 0 4px rgba(52,211,153,.14)!important}
+  body.helpdesk-page .noc-title{font-size:1rem!important;line-height:1.18!important;margin-top:9px!important;letter-spacing:-.035em!important}
+  body.helpdesk-page .noc-title span{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  body.helpdesk-page .noc-live{display:none!important}
+  body.helpdesk-page .noc-hero-actions{margin-top:10px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
+  body.helpdesk-page .noc-hero-actions .noc-hero-btn{padding:8px 7px!important;border-radius:12px!important;font-size:.64rem!important;text-align:center!important}
+  body.helpdesk-page .noc-hero-actions .noc-hero-btn:nth-child(3){display:none!important}
+  body.helpdesk-page .noc-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  body.helpdesk-page .noc-stat{min-height:68px!important;padding:8px 4px!important;border-radius:14px!important;text-align:center!important}
+  body.helpdesk-page .noc-stat-icon{width:28px!important;height:28px!important;border-radius:10px!important;font-size:.78rem!important;margin:0 auto 4px!important}
+  body.helpdesk-page .noc-stat b{font-size:1rem!important;line-height:1!important}
+  body.helpdesk-page .noc-stat small{font-size:.46rem!important;line-height:1.05!important;letter-spacing:.02em!important;margin-top:3px!important}
+  body.helpdesk-page .noc-stat p{display:none!important}
+  body.helpdesk-page .noc-section{gap:8px!important}
+  body.helpdesk-page .noc-section-title{font-size:.82rem!important}
+  body.helpdesk-page .noc-section-sub{display:none!important}
+  body.helpdesk-page .noc-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  body.helpdesk-page .noc-queue{min-height:64px!important;padding:8px!important;border-radius:15px!important;gap:8px!important}
+  body.helpdesk-page .noc-queue i{width:30px!important;height:30px!important;border-radius:11px!important;font-size:.85rem!important}
+  body.helpdesk-page .noc-queue b{font-size:.9rem!important;line-height:1!important}
+  body.helpdesk-page .noc-queue span{font-size:.62rem!important;line-height:1.05!important}
+  body.helpdesk-page .noc-board{gap:10px!important}
+  body.helpdesk-page .noc-card{border-radius:18px!important}
+  body.helpdesk-page .noc-card-head{padding:11px 12px!important}
+  body.helpdesk-page .noc-card-title{font-size:.78rem!important}
+  body.helpdesk-page .noc-card-sub{display:none!important}
+  body.helpdesk-page .noc-list{padding:9px!important;gap:7px!important}
+  body.helpdesk-page .noc-item{padding:9px!important;border-radius:14px!important;gap:7px!important}
+  body.helpdesk-page .noc-item-kode{font-size:.55rem!important}
+  body.helpdesk-page .noc-item-name{font-size:.74rem!important}
+  body.helpdesk-page .noc-item-meta{font-size:.58rem!important;line-height:1.35!important}
+  body.helpdesk-page .noc-badge{font-size:.52rem!important;padding:4px 7px!important}
+  body.helpdesk-page .noc-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:9px!important;gap:7px!important}
+  body.helpdesk-page .noc-tech{padding:8px!important;border-radius:14px!important}
+  body.helpdesk-page .noc-tech-top{gap:7px!important}
+  body.helpdesk-page .noc-avatar{width:28px!important;height:28px!important;border-radius:10px!important;font-size:.62rem!important}
+  body.helpdesk-page .noc-tech b{font-size:.66rem!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.helpdesk-page .noc-tech small{display:none!important}
+  body.helpdesk-page .noc-tech-foot{gap:4px!important;margin-top:7px!important}
+  body.helpdesk-page .noc-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  body.helpdesk-page .noc-action{min-height:66px!important;padding:9px!important;border-radius:15px!important}
+  body.helpdesk-page .noc-action i{width:28px!important;height:28px!important;border-radius:10px!important;font-size:.82rem!important;margin-bottom:6px!important}
+  body.helpdesk-page .noc-action b{font-size:.62rem!important;line-height:1.08!important}
+  body.helpdesk-page .noc-action small{display:none!important}
+  body.helpdesk-page .noc-timeline-row{padding:9px 12px!important;gap:2px!important}
+  body.helpdesk-page .noc-time{font-size:.56rem!important}
+  body.helpdesk-page .noc-timeline-text{font-size:.66rem!important}
+  body.helpdesk-page .noc-timeline-text small{font-size:.55rem!important}
+}
+@media(max-width:380px){
+  body.helpdesk-page .noc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.helpdesk-page .noc-tech-grid{grid-template-columns:1fr!important}
+}
+
+</style>
+</head>
+<body id="body-root" class="helpdesk-page">
+<%
+const n = v => Number(v || 0);
+const count = (obj, key) => n(obj && obj[String(key).toUpperCase()]);
+const ticketLabel = s => ({Pending:'Pending',Proses:'Proses','Dalam Perjalanan':'Dalam Perjalanan','On Site':'On Site',Eskalasi:'Eskalasi',Selesai:'Selesai',Dibatalkan:'Dibatalkan'}[s] || s || '-');
+const greetingFallback = (() => { const h = new Date().getHours(); if(h < 10) return 'Selamat pagi'; if(h < 15) return 'Selamat siang'; if(h < 18) return 'Selamat sore'; return 'Selamat malam'; })();
+const totalAktifOrder = n(nocStats.teknisiJalan) + n(nocStats.belumAssign) + n(nocStats.kendala) + n(nocStats.siapAktivasi);
+const topCards = [
+  {title:'Prospect Baru', value:nocStats.prospectBaru, sub:'Lead baru dari sales', icon:'👤', acc:'#0ea5e9', soft:'#e0f2fe', href:'/admin/calon-pelanggan?status=BARU'},
+  {title:'Belum Assign', value:nocStats.belumAssign, sub:'Order perlu teknisi', icon:'🧰', acc:'#f59e0b', soft:'#fff7ed', href:'/admin/pemasangan?view=baru'},
+  {title:'Teknisi Aktif', value:nocStats.teknisiJalan, sub:'Sedang diproses lapangan', icon:'📡', acc:'#10b981', soft:'#ecfdf5', href:'/admin/pemasangan?view=dikerjakan'},
+  {title:'Kendala', value:nocStats.kendala, sub:'Butuh tindak lanjut cepat', icon:'🚨', acc:'#ef4444', soft:'#fff1f2', href:'/admin/pemasangan?view=kendala'},
+  {title:'Siap Aktivasi', value:nocStats.siapAktivasi, sub:'Menunggu validasi akhir', icon:'✅', acc:'#7c3aed', soft:'#f5f3ff', href:'/admin/pemasangan?view=siap'},
+  {title:'Gangguan Aktif', value:nocStats.gangguanAktif, sub:'Tiket belum selesai', icon:'🎧', acc:'#0f5aa6', soft:'#eff6ff', href:'/admin'},
+  {title:'Prioritas Tinggi', value:nocStats.critical, sub:'High + Critical', icon:'⚡', acc:'#f97316', soft:'#ffedd5', href:'/admin?prioritas=High'},
+  {title:'Order Aktif', value:totalAktifOrder, sub:'Total pekerjaan berjalan', icon:'🛰️', acc:'#38bdf8', soft:'#f2fbff', href:'/admin/pemasangan'}
+];
+const queues = [
+  {title:'Prospect', value:nocStats.prospectBaru + nocStats.followUp, sub:'Baru, validasi, follow up', icon:'👥', href:'/admin/calon-pelanggan', soft:'#e0f2fe'},
+  {title:'Pemasangan', value:totalAktifOrder, sub:'Assign, jalan, proses', icon:'🧰', href:'/admin/pemasangan', soft:'#ecfdf5'},
+  {title:'Back Helpdesk', value:nocStats.kendala, sub:'Kendala teknisi/tiket', icon:'🛟', href:'/admin/pemasangan?view=kendala', soft:'#fff1f2'},
+  {title:'Aktivasi', value:nocStats.siapAktivasi, sub:'Cek data sebelum aktif', icon:'🔐', href:'/admin/pemasangan?view=siap', soft:'#f5f3ff'},
+  {title:'Gangguan', value:nocStats.gangguanAktif, sub:'Tiket pelanggan aktif', icon:'🎧', href:'/admin', soft:'#eff6ff'},
+  {title:'Pelanggan', value:dailyStats.pelanggan_hari_ini, sub:'Aktivasi hari ini', icon:'🏠', href:'/admin/pelanggan', soft:'#ecfdf5'},
+  {title:'Network', value:count(orderStats,'PROSES'), sub:'Pantau FAT/ODP & area', icon:'🗺️', href:'/admin/network-map', soft:'#f2fbff'},
+  {title:'Teknisi', value:(techMonitor||[]).length, sub:'Petugas tersedia', icon:'🛠️', href:'/admin/teknisi', soft:'#fff7ed'}
+];
+%>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<%- include('_sidebar', { page:'helpdesk', adminRole, adminNama, csrfToken }) %>
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="ham-btn" onclick="toggleSb()">☰</button>
+      <div class="noc-mobile-title"><div class="api-icon">🎧</div><div><strong>Helpdesk N.O.C</strong><small>Control Center</small></div></div>
+      <nav class="top-left"><a class="top-link" href="/admin">Dashboard</a><a class="top-link on" href="/admin/helpdesk">N.O.C Center</a><a class="top-link" href="/admin/pemasangan">Order</a></nav>
+    </div>
+    <button class="btn-add" type="button" onclick="openModal('modalTiket')">+ Tiket Manual</button>
+  </div>
+
+  <div class="content noc-shell">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %><% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="noc-hero">
+      <div class="noc-spark"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="noc-hero-grid">
+        <div>
+          <div class="noc-kicker"><span class="noc-dot"></span> Starlite Helpdesk N.O.C Center</div>
+          <h1 class="noc-title"><span id="nocGreeting"><%= greetingFallback %>, <%= adminNama || 'Helpdesk' %></span>Panel operasional siap dipantau.</h1>
+          <p class="noc-sub">Pantau prospect, order pemasangan, update teknisi, kendala, gangguan pelanggan aktif, sampai siap aktivasi dari satu panel yang lebih hidup dan rapi.</p>
+          <div class="noc-hero-actions">
+            <button class="noc-hero-btn primary" type="button" onclick="openModal('modalTiket')">🎧 Buat Tiket Manual</button>
+            <a class="noc-hero-btn" href="/admin/pemasangan?view=kendala">🚨 Lihat Kendala</a>
+            <a class="noc-hero-btn" href="/admin/pemasangan?view=siap">✅ Siap Aktivasi</a>
+          </div>
+        </div>
+        <div class="noc-live">
+          <div>
+            <div class="noc-live-title">Live Operation</div>
+            <div class="noc-live-time" id="nocClock">--:--:--</div>
+          </div>
+          <div class="noc-live-grid">
+            <div class="noc-live-chip"><b><%= dailyStats.prospect_hari_ini || 0 %></b><small>Prospect hari ini</small></div>
+            <div class="noc-live-chip"><b><%= dailyStats.order_hari_ini || 0 %></b><small>Order baru</small></div>
+            <div class="noc-live-chip"><b><%= dailyStats.tiket_hari_ini || 0 %></b><small>Tiket hari ini</small></div>
+            <div class="noc-live-chip"><b><%= (techMonitor || []).length %></b><small>Teknisi aktif</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="noc-stat-grid">
+      <% topCards.forEach(c => { %>
+        <a class="noc-stat" href="<%= c.href %>" style="--acc:<%= c.acc %>;--soft:<%= c.soft %>">
+          <div class="noc-stat-icon"><%= c.icon %></div>
+          <b><%= c.value || 0 %></b>
+          <small><%= c.title %></small>
+          <p><%= c.sub %></p>
+        </a>
+      <% }) %>
+    </section>
+
+    <section class="noc-section">
+      <div class="noc-section-head">
+        <div><div class="noc-section-title">Panel Antrian Operasional</div><div class="noc-section-sub">Kotak utama untuk memantau alur kerja Helpdesk seperti N.O.C.</div></div>
+      </div>
+      <div class="noc-queue-grid">
+        <% queues.forEach(q => { %>
+          <a class="noc-queue" href="<%= q.href %>" style="--soft:<%= q.soft %>">
+            <i><%= q.icon %></i>
+            <div><b><%= q.value || 0 %></b><span><%= q.title %></span><small><%= q.sub %></small></div>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="noc-board">
+      <div class="noc-card">
+        <div class="noc-card-head"><div><div class="noc-card-title">Prioritas Hari Ini</div><div class="noc-card-sub">Gabungan prospect, order aktif, dan tiket yang belum selesai.</div></div><span class="noc-badge"><%= (priorityItems || []).length %> item</span></div>
+        <div class="noc-list">
+          <% if((priorityItems || []).length){ priorityItems.forEach(item => { const isBad = ['ESKALASI','PENDING'].includes(String(item.status||'').toUpperCase()) || item.tipe === 'tiket'; const link = item.tipe === 'order' ? '/admin/pemasangan/' + item.id : (item.tipe === 'prospect' ? '/admin/calon-pelanggan/' + item.id : '/admin/tiket/' + item.id); %>
+            <div class="noc-item">
+              <div class="noc-item-main">
+                <div class="noc-item-kode"><%= item.tipe.toUpperCase() %> · <%= item.kode %></div>
+                <div class="noc-item-name"><%= item.nama %></div>
+                <div class="noc-item-meta"><%= item.no_hp || '-' %> · <%= item.teknisi_nama || item.assigned_to || 'Belum assign' %><br><%= item.alamat || '-' %></div>
+              </div>
+              <div class="noc-item-right"><span class="noc-badge <%= isBad ? 'danger' : 'warn' %>"><%= item.tipe === 'order' ? orderStatusLabel(item.status) : (item.tipe === 'prospect' ? prospectStatusLabel(item.status) : ticketLabel(item.status)) %></span><a class="btn-ghost" href="<%= link %>">Buka</a></div>
+            </div>
+          <% }) } else { %>
+            <div class="noc-empty">Tidak ada prioritas mendesak. Operasional terlihat aman.</div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="noc-card">
+        <div class="noc-card-head"><div><div class="noc-card-title">Monitoring Teknisi</div><div class="noc-card-sub">Ringkasan beban order lapangan.</div></div><a class="btn-ghost" href="/admin/teknisi">Detail</a></div>
+        <div class="noc-tech-grid">
+          <% if((techMonitor || []).length){ techMonitor.forEach(t => { %>
+            <div class="noc-tech">
+              <div class="noc-tech-top"><div class="noc-avatar"><%= (t.nama || t.username || 'T')[0].toUpperCase() %></div><div><b><%= t.nama || t.username %></b><small><%= t.area || 'Area belum diisi' %></small></div></div>
+              <div class="noc-tech-foot"><span class="noc-badge"><%= t.order_aktif || 0 %> aktif</span><span class="noc-badge <%= Number(t.kendala||0) ? 'danger' : 'success' %>"><%= t.kendala || 0 %> kendala</span><span class="noc-badge purple"><%= t.siap_aktivasi || 0 %> aktivasi</span></div>
+            </div>
+          <% }) } else { %><div class="noc-empty" style="grid-column:1/-1">Belum ada teknisi aktif.</div><% } %>
+        </div>
+      </div>
+    </section>
+
+    <section class="noc-section">
+      <div class="noc-section-head"><div><div class="noc-section-title">Aksi Cepat Helpdesk</div><div class="noc-section-sub">Aksi dibuat kotak agar halaman depan tetap clean.</div></div></div>
+      <div class="noc-action-grid">
+        <a class="noc-action" href="/admin/calon-pelanggan"><i>👤</i><b>Kelola Prospect</b><small>Validasi dan follow up calon pelanggan.</small></a>
+        <a class="noc-action" href="/admin/pemasangan?view=baru"><i>🧰</i><b>Order Belum Assign</b><small>Pastikan order masuk ke teknisi.</small></a>
+        <a class="noc-action" href="/admin/pemasangan?view=kendala"><i>🚨</i><b>Back Helpdesk</b><small>Tindak lanjuti kendala teknisi.</small></a>
+        <a class="noc-action" href="/admin/pemasangan?view=siap"><i>✅</i><b>Kirim Aktivasi</b><small>Cek order selesai sebelum aktif.</small></a>
+        <button class="noc-action" type="button" onclick="openModal('modalTiket')"><i>🎧</i><b>Buat Tiket Manual</b><small>Catat gangguan dari pelanggan/operator.</small></button>
+        <a class="noc-action" href="/admin/pelanggan"><i>🏠</i><b>Pelanggan Aktif</b><small>Data pelanggan berjalan.</small></a>
+        <a class="noc-action" href="/admin/network-map"><i>🗺️</i><b>Network Map</b><small>Pantau FAT/ODP dan titik jaringan.</small></a>
+        <a class="noc-action" href="/admin/templates"><i>📝</i><b>Template Balasan</b><small>Balasan cepat untuk operasional.</small></a>
+      </div>
+    </section>
+
+    <section class="noc-board">
+      <div class="noc-card">
+        <div class="noc-card-head"><div><div class="noc-card-title">Order Aktif Terpantau</div><div class="noc-card-sub">10 WO yang perlu dipantau oleh Helpdesk.</div></div><a class="btn-ghost" href="/admin/pemasangan">Semua</a></div>
+        <div class="noc-list">
+          <% if((orderQueue || []).length){ orderQueue.forEach(o => { const st = String(o.status||'').toUpperCase(); %>
+            <div class="noc-item">
+              <div class="noc-item-main"><div class="noc-item-kode"><%= o.kode_order %> · <%= o.kode_prospect %></div><div class="noc-item-name"><%= o.nama %></div><div class="noc-item-meta"><%= o.no_hp || '-' %> · <%= o.teknisi_nama || o.assigned_to || 'Belum assign' %><br>Jadwal: <%= o.jadwal_label || '-' %></div></div>
+              <div class="noc-item-right"><span class="noc-badge <%= st === 'ESKALASI' ? 'danger' : (st === 'MENUNGGU_AKTIVASI' ? 'purple' : 'warn') %>"><%= orderStatusLabel(o.status) %></span><a class="btn-ghost" href="/admin/pemasangan/<%= o.id %>">Detail</a></div>
+            </div>
+          <% }) } else { %><div class="noc-empty">Belum ada order aktif.</div><% } %>
+        </div>
+      </div>
+
+      <div class="noc-card">
+        <div class="noc-card-head"><div><div class="noc-card-title">Aktivitas Terbaru</div><div class="noc-card-sub">Jejak aktivitas sistem dan operator.</div></div><a class="btn-ghost" href="/admin/activity">Log</a></div>
+        <div class="noc-activity">
+          <% if((activities || []).length){ activities.forEach(a => { %>
+            <div class="noc-timeline-row"><div class="noc-time"><%= a.created_at_label %></div><div class="noc-timeline-text"><%= a.description || a.action %><small><%= a.actor_user || 'system' %> · <%= a.entity_type || '-' %></small></div></div>
+          <% }) } else { %><div class="noc-empty">Belum ada aktivitas terbaru.</div><% } %>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalTiket" onclick="if(event.target===this)closeModal('modalTiket')">
+  <div class="modal-card">
+    <div class="modal-head"><div><div class="modal-title">🎧 Buat Tiket Manual</div><div class="modal-sub">Untuk gangguan pelanggan aktif. Tiket akan masuk ke monitoring Helpdesk.</div></div><button class="modal-close" type="button" onclick="closeModal('modalTiket')">×</button></div>
+    <form action="/admin/helpdesk/tiket?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="modal-body noc-modal-form">
+        <div class="fg"><label>Pelanggan</label><select name="id_vryx" required><option value="">Pilih pelanggan...</option><% pelanggan.forEach(p=>{ %><option value="<%= p.id_vryx %>"><%= p.id_vryx %> — <%= p.nama %> (<%= p.no_hp || '-' %>)</option><% }) %></select></div>
+        <div class="noc-mini-grid"><div class="fg"><label>Kategori</label><select name="kategori"><option>Gangguan Internet</option><option>Internet Lambat</option><option>Los / Tidak Ada Koneksi</option><option>Router / WiFi</option><option>Billing / Administrasi</option><option>Lainnya</option></select></div><div class="fg"><label>Prioritas</label><select name="prioritas"><option>Medium</option><option>Low</option><option>High</option><option>Critical</option></select></div></div>
+        <div class="fg"><label>Assign Teknisi</label><select name="assigned_to"><option value="">Belum assign</option><% teknisi.forEach(t=>{ %><option value="<%= t.username %>"><%= t.nama || t.username %></option><% }) %></select></div>
+        <div class="fg"><label>SLA Deadline</label><input type="datetime-local" name="sla_deadline"><div style="font-size:.68rem;color:var(--text-3);margin-top:4px">Kosongkan untuk otomatis: Critical 6j, High 24j, Medium 48j, Low 72j.</div></div>
+        <div class="fg"><label>Keluhan</label><textarea name="keluhan" required placeholder="Catatan gangguan dari pelanggan/operator..."></textarea></div>
+        <div class="fg"><label>Lampiran Opsional</label><input type="file" name="attachment" accept="image/*,.pdf"></div>
+      </div>
+      <div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalTiket')">Batal</button><button class="btn-primary" type="submit">Buat Tiket & Kirim Notifikasi →</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+function updateNocClock(){
+  const now=new Date();
+  const clock=document.getElementById('nocClock');
+  if(clock) clock.textContent=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(/\./g,':');
+  const h=now.getHours();
+  const greeting=h<10?'Selamat pagi':(h<15?'Selamat siang':(h<18?'Selamat sore':'Selamat malam'));
+  const el=document.getElementById('nocGreeting');
+  if(el) el.textContent=greeting+', <%= (adminNama || 'Helpdesk').replace(/'/g, "\\'") %>';
+}
+updateNocClock(); setInterval(updateNocClock,1000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Calon Saya • Starlite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f5aa6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body sales-app">
+<main class="field-shell">
+  <header class="field-page-head">
+    <a href="/sales/home">‹</a>
+    <div>
+      <h1>Calon Saya</h1>
+      <p>Prospect yang kamu input dan statusnya.</p>
+    </div>
+  </header>
+
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+  <div class="field-quick-row">
+    <a class="field-chip <%= !status?'on':'' %>" href="/sales/prospects">Semua</a>
+    <a class="field-chip <%= status==='BARU'?'on':'' %>" href="/sales/prospects?status=BARU">Baru</a>
+    <a class="field-chip <%= status==='PENDING'?'on':'' %>" href="/sales/prospects?status=PENDING">Pending</a>
+    <a class="field-chip <%= status==='DIKIRIM_TEKNISI'?'on':'' %>" href="/sales/prospects?status=DIKIRIM_TEKNISI">Dikirim</a>
+    <a class="field-chip <%= status==='AKTIF'?'on':'' %> success" href="/sales/prospects?status=AKTIF">Aktif</a>
+  </div>
+
+  <form class="field-filter" method="GET">
+    <select name="status">
+      <option value="">Semua status</option>
+      <% ['BARU','VALIDASI','SIAP_PASANG','DIJADWALKAN','DIKIRIM_TEKNISI','PROSES_PASANG','MENUNGGU_AKTIVASI','AKTIF','PENDING','GAGAL_PASANG','BATAL'].forEach(st=>{ %>
+        <option value="<%= st %>" <%= status===st?'selected':'' %>><%= prospectStatusLabel(st) %></option>
+      <% }) %>
+    </select>
+    <button>Filter</button>
+  </form>
+
+  <section class="field-list spaced">
+    <% prospects.forEach(p => { %>
+      <article class="field-card-item">
+        <div class="field-card-main">
+          <div class="field-card-code"><%= p.kode_prospect %></div>
+          <h3><%= p.nama %></h3>
+          <p><%= p.no_hp || '-' %> • <%= p.area || 'Area belum diisi' %></p>
+          <p><%= p.kode_order || 'Belum ada WO' %> <%= p.order_status ? '• '+orderStatusLabel(p.order_status) : '' %></p>
+          <span class="field-badge"><%= prospectStatusLabel(p.status) %></span>
+        </div>
+        <div class="field-card-actions">
+          <% if(p.no_hp){ %><a href="https://wa.me/<%= String(p.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>" target="_blank">WA</a><% } %>
+          <% if(p.maps_url){ %><a href="<%= p.maps_url %>" class="native-map-link" data-map-link data-url="<%= p.maps_url %>" data-lat="<%= p.latitude || '' %>" data-lng="<%= p.longitude || '' %>" data-label="<%= p.nama %>">Maps</a><% } %>
+          <a href="/sales/prospects/<%= p.id %>">Detail</a>
+        </div>
+      </article>
+    <% }) %>
+    <% if(!prospects.length){ %><div class="field-empty">Data belum ada.</div><% } %>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/sales/home"><span>🏠</span>Home</a>
+  <a class="on" href="/sales/prospects"><span>👥</span>Prospect</a>
+  <a class="nav-fab" href="/sales/prospect/new"><span>＋</span></a>
+  <a href="/sales/prospects?status=DIKIRIM_TEKNISI"><span>🧰</span>Status</a>
+  <a href="/sales/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

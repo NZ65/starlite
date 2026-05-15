@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title><%= prospect.kode_prospect %> • Sales App</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f5aa6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body sales-app">
+<main class="field-shell">
+  <header class="field-page-head">
+    <a href="/sales/prospects">‹</a>
+    <div>
+      <h1><%= prospect.nama %></h1>
+      <p><%= prospect.kode_prospect %> • <%= prospectStatusLabel(prospect.status) %></p>
+    </div>
+  </header>
+
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+
+  <section class="field-section-card">
+    <div class="field-card-code"><%= prospect.kode_prospect %></div>
+    <h2><%= prospect.nama %></h2>
+    <p class="muted"><%= prospect.alamat || '-' %></p>
+    <div class="field-status-mini">
+      <span><%= prospectStatusLabel(prospect.status) %></span>
+      <span><%= prospect.area || 'Area belum diisi' %></span>
+      <span><%= formatRupiah(prospect.harga_bulanan || 100000) %></span>
+    </div>
+    <div class="field-cta-grid" style="margin-top:12px;">
+      <% if(prospect.no_hp){ %><a class="field-cta green" href="https://wa.me/<%= String(prospect.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>" target="_blank">Chat WA</a><% } %>
+      <% if(prospect.maps_url){ %><a class="field-cta native-map-link" href="<%= prospect.maps_url %>" data-map-link data-url="<%= prospect.maps_url %>" data-lat="<%= prospect.latitude || '' %>" data-lng="<%= prospect.longitude || '' %>" data-label="<%= prospect.nama %>">Buka Maps</a><% } %>
+    </div>
+  </section>
+
+  <section class="field-section-card">
+    <h2>Data Prospect</h2>
+    <p class="muted">Ringkasan data yang kamu input.</p>
+    <div class="field-detail-grid">
+      <div class="field-detail-cell"><small>No HP</small><b><%= prospect.no_hp || '-' %></b></div>
+      <div class="field-detail-cell"><small>Email</small><b><%= prospect.email || '-' %></b></div>
+      <div class="field-detail-cell"><small>Area</small><b><%= prospect.area || '-' %></b></div>
+      <div class="field-detail-cell"><small>Paket</small><b><%= prospect.paket_layanan || '200 Mbps' %></b></div>
+      <div class="field-detail-cell full"><small>Patokan</small><b><%= prospect.patokan || '-' %></b></div>
+      <div class="field-detail-cell full"><small>Catatan Sales</small><b><%= prospect.catatan_sales || '-' %></b></div>
+    </div>
+  </section>
+
+  <section class="field-section-card">
+    <h2>Update Status Follow Up</h2>
+    <p class="muted">Sales hanya mengubah status awal. Status pemasangan/aktivasi tetap dari admin/teknisi.</p>
+    <form class="field-inline-form" method="POST" action="/sales/prospects/<%= prospect.id %>/status">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <select name="status">
+        <% ['BARU','VALIDASI','SIAP_PASANG','PENDING','GAGAL_PASANG','BATAL'].forEach(st=>{ %>
+          <option value="<%= st %>" <%= prospect.status===st?'selected':'' %>><%= prospectStatusLabel(st) %></option>
+        <% }) %>
+      </select>
+      <button class="field-action-btn" type="submit">Simpan Status</button>
+    </form>
+  </section>
+
+  <section class="field-section-card">
+    <h2>Status Pemasangan</h2>
+    <p class="muted">WO yang dibuat admin untuk prospect ini.</p>
+    <div class="field-timeline">
+      <% orders.forEach(o => { %>
+        <div class="field-timeline-row">
+          <b><%= o.kode_order %> • <%= orderStatusLabel(o.status) %></b>
+          <p>Teknisi: <%= o.teknisi_nama || o.assigned_to || '-' %><br>Jadwal: <%= o.jadwal_pemasangan ? formatTgl(o.jadwal_pemasangan) : '-' %></p>
+          <small><%= formatTgl(o.created_at) %></small>
+        </div>
+      <% }) %>
+      <% if(!orders.length){ %><div class="field-empty">Belum ada order pemasangan.</div><% } %>
+    </div>
+  </section>
+
+  <% if(prospect.foto_rumah_signed_url || prospect.foto_ktp_signed_url || prospect.foto_patokan_signed_url){ %>
+  <section class="field-section-card">
+    <h2>Lampiran</h2>
+    <p class="muted">Foto/dokumen yang sudah diupload.</p>
+    <div class="field-photo-grid">
+      <% if(prospect.foto_rumah_signed_url){ %><a class="field-photo" href="<%= prospect.foto_rumah_signed_url %>" target="_blank"><img src="<%= prospect.foto_rumah_signed_url %>"><span>Foto Rumah</span></a><% } %>
+      <% if(prospect.foto_ktp_signed_url){ %><a class="field-photo" href="<%= prospect.foto_ktp_signed_url %>" target="_blank"><span>Dokumen KTP</span></a><% } %>
+      <% if(prospect.foto_patokan_signed_url){ %><a class="field-photo" href="<%= prospect.foto_patokan_signed_url %>" target="_blank"><img src="<%= prospect.foto_patokan_signed_url %>"><span>Foto Patokan</span></a><% } %>
+    </div>
+  </section>
+  <% } %>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/sales/home"><span>🏠</span>Home</a>
+  <a class="on" href="/sales/prospects"><span>👥</span>Prospect</a>
+  <a class="nav-fab" href="/sales/prospect/new"><span>＋</span></a>
+  <a href="/sales/prospects?status=DIKIRIM_TEKNISI"><span>🧰</span>Status</a>
+  <a href="/sales/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

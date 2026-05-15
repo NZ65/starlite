@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title><%= tiket.kode_tiket || ('Tiket #'+tiket.id) %> • Teknisi App</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#082f63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <%- include('_style') %>
+</head>
+<body class="field-body tech-app">
+<main class="field-shell">
+  <header class="field-page-head">
+    <a href="/teknisi/tickets">‹</a>
+    <div>
+      <h1><%= tiket.kode_tiket || ('Tiket #'+tiket.id) %></h1>
+      <p><%= tiket.nama || tiket.id_vryx || '-' %> • <%= tiket.status %></p>
+    </div>
+  </header>
+
+  <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+  <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+
+  <section class="field-section-card">
+    <div class="field-card-code"><%= tiket.kode_tiket || ('#'+tiket.id) %></div>
+    <h2><%= tiket.nama || tiket.id_vryx || '-' %></h2>
+    <p class="muted"><%= tiket.alamat || '-' %></p>
+    <div class="field-status-mini">
+      <span><%= tiket.status %></span>
+      <span><%= tiket.prioritas || 'Medium' %></span>
+      <span><%= tiket.sla_status || '-' %></span>
+    </div>
+    <div class="field-cta-grid" style="margin-top:12px;">
+      <% if(tiket.maps_url){ %><a class="field-cta native-map-link" href="<%= tiket.maps_url %>" data-map-link data-url="<%= tiket.maps_url %>" data-lat="<%= tiket.latitude || '' %>" data-lng="<%= tiket.longitude || '' %>" data-label="<%= tiket.nama %>">Buka Maps</a><% } %>
+      <% if(tiket.no_hp){ %><a class="field-cta green" href="https://wa.me/<%= String(tiket.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>" target="_blank">Chat Pelanggan</a><% } %>
+    </div>
+  </section>
+
+  <section class="field-section-card">
+    <h2>Keluhan</h2>
+    <p class="field-narrow-text"><%= tiket.keluhan || '-' %></p>
+    <div class="field-detail-grid" style="margin-top:12px;">
+      <div class="field-detail-cell"><small>ID Pelanggan</small><b><%= tiket.id_vryx || '-' %></b></div>
+      <div class="field-detail-cell"><small>No HP</small><b><%= tiket.no_hp || '-' %></b></div>
+      <div class="field-detail-cell"><small>Kategori</small><b><%= tiket.kategori || '-' %></b></div>
+      <div class="field-detail-cell"><small>Lapor</small><b><%= formatTgl(tiket.tanggal) %></b></div>
+    </div>
+  </section>
+
+  <section class="field-form-card">
+    <div class="field-section-title">Update status gangguan</div>
+    <form class="field-inline-form" method="POST" action="/teknisi/tickets/<%= tiket.id %>/status">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <select name="status">
+        <% ['Proses','Dalam Perjalanan','On Site','Eskalasi','Selesai'].forEach(st=>{ %>
+          <option value="<%= st %>" <%= tiket.status===st?'selected':'' %>><%= st %></option>
+        <% }) %>
+      </select>
+      <textarea name="catatan" placeholder="Catatan teknisi / hasil pengecekan"></textarea>
+      <button class="field-submit static" type="submit">Update Tiket</button>
+    </form>
+  </section>
+
+  <% if(lampiran.length){ %>
+  <section class="field-section-card">
+    <h2>Lampiran Tiket</h2>
+    <div class="field-photo-grid">
+      <% lampiran.forEach(l => { %>
+        <% if(l.signed_url){ %><a class="field-photo" href="<%= l.signed_url %>" target="_blank"><span><%= l.file_name || 'Lampiran' %></span></a><% } %>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="field-section-card">
+    <h2>Riwayat Tiket</h2>
+    <div class="field-timeline">
+      <% logs.forEach(l => { %><div class="field-timeline-row"><b><%= l.status_lama || 'Baru' %> → <%= l.status_baru || '-' %></b><p><%= l.catatan || '-' %></p><small><%= formatTgl(l.created_at) %> • <%= l.changed_by || '-' %></small></div><% }) %>
+      <% komentar.forEach(k => { %><div class="field-timeline-row"><b>Catatan internal</b><p><%= k.isi %></p><small><%= formatTgl(k.created_at) %> • <%= k.admin_user || '-' %></small></div><% }) %>
+      <% if(!logs.length && !komentar.length){ %><div class="field-empty">Belum ada riwayat.</div><% } %>
+    </div>
+  </section>
+</main>
+<nav class="field-bottom-nav">
+  <a href="/teknisi/home"><span>🏠</span>Home</a>
+  <a href="/teknisi/orders"><span>🧰</span>Order</a>
+  <a class="nav-fab" href="/teknisi/maps"><span>🗺️</span></a>
+  <a class="on" href="/teknisi/tickets"><span>🎫</span>Tiket</a>
+  <a href="/teknisi/profil"><span>👤</span>Akun</a>
+</nav>
+</body>
+</html>

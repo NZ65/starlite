@@ -1,0 +1,93 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= prospect.kode_prospect %> • Calon Pelanggan</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><%- include('_style') %></head><body>
+<%- include('_sidebar', { page:'calon', csrfToken, adminNama, adminRole, adminNotifUnread }) %>
+<div class="overlay" id="overlay" onclick="closeSb()"></div>
+<main class="main">
+  <div class="topbar">
+    <div><div class="top-title"><%= prospect.kode_prospect %> — <%= prospect.nama %></div><div class="top-sub">Detail prospect, validasi pelanggan, dan konfirmasi masuk pelanggan aktif.</div></div>
+    <a class="btn-ghost" href="/admin/calon-pelanggan">← Kembali</a>
+  </div>
+  <div class="content">
+    <% if(pesan){ %><div class="alert alert-success">✅ <%= pesan %></div><% } %>
+    <% if(error){ %><div class="alert alert-error">⚠️ <%= error %></div><% } %>
+
+    <section class="op-hero">
+      <div class="op-hero-inner">
+        <div>
+          <div class="op-kicker">👤 <%= prospect.kode_prospect %></div>
+          <h1 class="op-title"><%= prospect.nama %></h1>
+          <p class="op-sub"><%= prospect.alamat || 'Alamat belum diisi' %></p>
+          <div class="op-progress">
+            <% const steps=['BARU','VALIDASI','SIAP_PASANG','DIKIRIM_TEKNISI','MENUNGGU_AKTIVASI','AKTIF']; const stepIndex=steps.indexOf(prospect.status); steps.forEach((st,i)=>{ %><span class="op-step <%= (stepIndex>=i || prospect.status===st)?'on':'' %>"><%= prospectStatusLabel(st) %></span><% }) %>
+          </div>
+        </div>
+        <div class="op-hero-actions">
+          <span class="badge <%= prospect.status==='AKTIF'?'badge-selesai':(prospect.status==='DIKIRIM_TEKNISI'||prospect.status==='PROSES_PASANG'||prospect.status==='MENUNGGU_AKTIVASI'?'badge-proses':(prospect.status==='BATAL'||prospect.status==='GAGAL_PASANG'?'badge-batal':'badge-pending')) %>"><%= prospectStatusLabel(prospect.status) %></span>
+          <% if(prospect.no_hp){ %><a class="btn-ghost" target="_blank" href="https://wa.me/<%= String(prospect.no_hp).replace(/[^0-9]/g,'').replace(/^0/,'62') %>">WhatsApp</a><% } %>
+          <% if(prospect.maps_url){ %><a class="btn-ghost" target="_blank" href="<%= prospect.maps_url %>">Buka Maps</a><% } %>
+        </div>
+      </div>
+    </section>
+
+    <div class="op-detail-grid">
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Data Prospect</div><div class="op-card-sub">Data utama dari sales yang dipakai untuk pemasangan.</div></div></div>
+        <div class="op-card-body">
+          <div class="op-info-grid">
+            <div class="op-info-cell"><small>Nama</small><b><%= prospect.nama %></b></div>
+            <div class="op-info-cell"><small>No HP</small><b><%= prospect.no_hp || '-' %></b></div>
+            <div class="op-info-cell"><small>Paket</small><b><%= prospect.paket_layanan || '-' %><br><%= formatRupiah(prospect.harga_bulanan || 100000) %></b></div>
+            <div class="op-info-cell"><small>Area</small><b><%= prospect.area || '-' %></b></div>
+            <div class="op-info-cell"><small>Sales</small><b><%= prospect.created_by || '-' %></b></div>
+            <div class="op-info-cell"><small>Tanggal Masuk</small><b><%= formatTgl(prospect.created_at) %></b></div>
+            <div class="op-info-cell full"><small>Alamat</small><p><%= prospect.alamat || '-' %></p></div>
+            <div class="op-info-cell full"><small>Patokan</small><p><%= prospect.patokan || '-' %></p></div>
+            <div class="op-info-cell full"><small>Catatan Sales</small><p><%= prospect.catatan_sales || '-' %></p></div>
+          </div>
+          <div class="op-media-links">
+            <% if(prospect.foto_ktp_signed_url){ %><a class="btn-ghost" target="_blank" href="<%= prospect.foto_ktp_signed_url %>">Lihat KTP</a><% } %>
+            <% if(prospect.foto_rumah_signed_url){ %><a class="btn-ghost" target="_blank" href="<%= prospect.foto_rumah_signed_url %>">Foto Rumah</a><% } %>
+            <% if(prospect.foto_patokan_signed_url){ %><a class="btn-ghost" target="_blank" href="<%= prospect.foto_patokan_signed_url %>">Foto Patokan</a><% } %>
+          </div>
+        </div>
+      </section>
+
+      <aside class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Aksi Admin</div><div class="op-card-sub">Disederhanakan: validasi pelanggan dan konfirmasi aktif saja.</div></div></div>
+        <div class="op-card-body op-action-stack">
+          <button class="op-action-btn primary" type="button" onclick="openModal('modalValidasiProspect')"><i>🧾</i><span><b>Validasi Pelanggan</b><small>Cek data pelanggan tanpa mengganggu status teknisi.</small></span></button>
+          <% if(adminRole!=='sales'){ %>
+            <button class="op-action-btn success" type="button" onclick="openModal('modalAktivasi')"><i>✅</i><span><b>Konfirmasi Pelanggan Aktif</b><small>Masukkan ke menu Pelanggan Aktif.</small></span></button>
+          <% } %>
+          <% if(prospect.status !== 'AKTIF'){ %>
+            <button class="op-action-btn danger" type="button" onclick="openModal('modalHapusProspect')"><i>🗑️</i><span><b>Hapus Prospect</b><small>Untuk data salah input. WO terkait akan dibersihkan.</small></span></button>
+          <% } %>
+        </div>
+      </aside>
+    </div>
+
+    <div class="op-section-grid">
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">FAT/ODP Terdekat</div><div class="op-card-sub">Hanya menampilkan radius maksimal <%= fatOdpMaxDistance || 200 %> meter. Jika kosong, teknisi isi manual.</div></div></div>
+        <div class="tscroll op-desktop-table"><table class="tbl"><thead><tr><th>Nama</th><th>Tipe</th><th>Area</th><th>Port</th><th>Status</th><th>Jarak</th></tr></thead><tbody><% nearest.forEach(n=>{ %><tr><td><b><%= n.nama %></b></td><td><%= n.tipe %></td><td><%= n.area || '-' %></td><td><%= (n.ports_available ?? '-') %>/<%= (n.total_ports ?? '-') %></td><td><span class="badge <%= n.status_port==='penuh'?'badge-pending':(n.status_port==='rusak'?'badge-batal':'badge-selesai') %>"><%= n.status_port || 'aktif' %></span></td><td><b><%= n.distance_label %></b></td></tr><% }) %><% if(!nearest.length){ %><tr><td colspan="6" class="op-empty">Tidak ada FAT/ODP dalam radius <%= fatOdpMaxDistance || 200 %> meter.</td></tr><% } %></tbody></table></div>
+        <div class="op-card-body op-mobile-list"><% nearest.forEach(n=>{ %><article class="op-item"><div class="op-item-top"><div><h3><%= n.nama %></h3><p><%= n.tipe %> • <%= n.area || '-' %></p></div><b><%= n.distance_label %></b></div><div class="op-kpi-line"><span>Port <%= (n.ports_available ?? '-') %>/<%= (n.total_ports ?? '-') %></span><span><%= n.status_port || 'aktif' %></span></div></article><% }) %><% if(!nearest.length){ %><div class="op-empty">Tidak ada FAT/ODP dalam radius <%= fatOdpMaxDistance || 200 %> meter.</div><% } %></div>
+      </section>
+
+      <section class="op-card">
+        <div class="op-card-head"><div><div class="op-card-title">Riwayat Order Pemasangan</div><div class="op-card-sub">Order yang dibuat dari prospect ini. Status mengikuti update teknisi.</div></div></div>
+        <div class="tscroll op-desktop-table"><table class="tbl"><thead><tr><th>Order</th><th>Status</th><th>Teknisi</th><th>Tanggal</th><th></th></tr></thead><tbody><% orders.forEach(o=>{ %><tr><td class="tc-id"><%= o.kode_order %></td><td><span class="badge <%= o.status==='SELESAI'?'badge-selesai':(o.status==='ESKALASI'||o.status==='BATAL'?'badge-batal':(o.status==='DIKIRIM'||o.status==='PROSES'||o.status==='ON_SITE'||o.status==='JALAN'||o.status==='DITERIMA'?'badge-proses':'badge-pending')) %>"><%= orderStatusLabel(o.status) %></span></td><td><%= o.teknisi_nama || o.assigned_to || '-' %></td><td class="tc-date"><%= formatTgl(o.created_at) %></td><td><a class="btn-mini" href="/admin/pemasangan/<%= o.id %>">Buka</a></td></tr><% }) %><% if(!orders.length){ %><tr><td colspan="5" class="op-empty">Belum ada order.</td></tr><% } %></tbody></table></div>
+        <div class="op-card-body op-mobile-list"><% orders.forEach(o=>{ %><article class="op-item"><span class="op-code"><%= o.kode_order %></span><h3><%= o.teknisi_nama || o.assigned_to || '-' %></h3><p><%= formatTgl(o.created_at) %> • <%= orderStatusLabel(o.status) %></p><div class="op-item-actions"><a class="btn-mini" href="/admin/pemasangan/<%= o.id %>">Buka WO</a></div></article><% }) %><% if(!orders.length){ %><div class="op-empty">Belum ada order.</div><% } %></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modalValidasiProspect" onclick="if(event.target===this)closeModal('modalValidasiProspect')"><div class="modal-card"><div class="modal-head"><div><div class="modal-title">Validasi Pelanggan</div><div class="modal-sub">Validasi data prospect. Jika prospect sudah diproses teknisi, status tidak dimundurkan.</div></div><button class="modal-close" onclick="closeModal('modalValidasiProspect')">✕</button></div><form action="/admin/calon-pelanggan/<%= prospect.id %>/validasi" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="op-page-note">Pastikan nama, nomor HP, alamat, foto, dan koordinat sudah benar sebelum lanjut ke proses pemasangan / aktivasi.</div><div class="fg"><label>Catatan validasi <span style="color:var(--text-3);font-weight:600">opsional</span></label><textarea name="catatan_validasi" placeholder="Contoh: data pelanggan sudah dicek dan valid."></textarea></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalValidasiProspect')">Batal</button><button class="btn-primary">Validasi Pelanggan</button></div></form></div></div>
+
+<div class="modal-backdrop" id="modalAktivasi" onclick="if(event.target===this)closeModal('modalAktivasi')"><div class="modal-card"><div class="modal-head"><div><div class="modal-title">Konfirmasi Pelanggan Aktif</div><div class="modal-sub">Pelanggan bisa aktif dulu. ID resmi Starlite dapat diisi belakangan.</div></div><button class="modal-close" onclick="closeModal('modalAktivasi')">✕</button></div><form action="/admin/calon-pelanggan/<%= prospect.id %>/aktivasi" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="op-page-note">ID internal permanen pelanggan akan memakai <b><%= prospect.kode_prospect %></b>. Tiket dan riwayat tetap memakai ID internal ini.</div><div class="fg"><label>ID Resmi Starlite <span style="color:var(--text-3);font-weight:600">opsional</span></label><input name="id_pelanggan_starlite" value="<%= prospect.id_pelanggan_starlite || '' %>" placeholder="STL-xxxxxx / kosongkan dulu"></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalAktivasi')">Batal</button><button class="btn-primary" style="background:var(--green)!important">Konfirmasi Aktif</button></div></form></div></div>
+
+
+<% if(prospect.status !== 'AKTIF'){ %>
+<div class="modal-backdrop" id="modalHapusProspect" onclick="if(event.target===this)closeModal('modalHapusProspect')"><div class="modal-card"><div class="modal-head"><div><div class="modal-title">Hapus Prospect</div><div class="modal-sub">Gunakan hanya jika data benar-benar salah input.</div></div><button class="modal-close" onclick="closeModal('modalHapusProspect')">✕</button></div><form action="/admin/calon-pelanggan/hapus/<%= prospect.id %>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="modal-body"><div class="op-page-note" style="background:#fff1f2;border-color:#fecdd3;color:#9f1239">Prospect <b><%= prospect.kode_prospect %> — <%= prospect.nama %></b> akan dihapus. Jika sudah ada WO, port/material yang terkait akan dilepas dari WO.</div><div class="fg"><label>Ketik HAPUS untuk konfirmasi</label><input id="hapusProspectConfirm" autocomplete="off" placeholder="HAPUS" oninput="document.getElementById('hapusProspectBtn').disabled=this.value.trim().toUpperCase()!=='HAPUS'"></div></div><div class="modal-foot"><button class="btn-ghost" type="button" onclick="closeModal('modalHapusProspect')">Batal</button><button id="hapusProspectBtn" class="btn-danger" type="submit" disabled>Hapus Prospect</button></div></form></div></div>
+<% } %>
+
+</body></html>

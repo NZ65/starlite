@@ -5,84 +5,325 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>Starlite Hub — Login</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#082f63">
+  <meta name="theme-color" content="#0a0e27">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    :root{--navy:#061b3a;--navy2:#0a3570;--blue:#0d6efd;--cyan:#38bdf8;--purple:#7c3aed;--soft:#f3f8ff;--border:#dce9f7;--text:#071b37;--muted:#6f86a6;--red:#ef4444;--green:#10b981}
-    html,body{min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);background:radial-gradient(circle at 8% 0%,#e9f7ff 0,#f8fbff 32%,#f6f1ff 100%);overflow-x:hidden}
-    body{display:grid;place-items:center;padding:28px}
-    .login-shell{width:min(1180px,100%);min-height:690px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:34px;overflow:hidden;background:rgba(255,255,255,.62);box-shadow:0 35px 90px rgba(8,47,99,.16);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(16px);position:relative}
-    .brand-panel{position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#041d47 0%,#083f9d 54%,#7c3aed 100%);color:#fff}
-    .brand-panel::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.28) 1px,transparent 1px);background-size:30px 30px;opacity:.35}
-    .brand-panel::after{content:'';position:absolute;width:620px;height:620px;border-radius:50%;left:-210px;bottom:-230px;background:radial-gradient(circle,rgba(56,189,248,.38),transparent 62%)}
-    .orb{position:absolute;border-radius:50%;filter:blur(.2px);opacity:.45}.orb.one{width:160px;height:160px;right:54px;top:78px;background:linear-gradient(135deg,#38bdf8,#7c3aed)}.orb.two{width:230px;height:230px;right:-90px;bottom:-80px;background:linear-gradient(135deg,#fff,#38bdf8);opacity:.18}
-    .stars{position:absolute;inset:0;pointer-events:none}.stars span{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 16px #fff;opacity:.8}.stars span:nth-child(1){left:18%;top:20%}.stars span:nth-child(2){left:68%;top:16%}.stars span:nth-child(3){left:58%;top:42%}.stars span:nth-child(4){left:88%;top:48%}.stars span:nth-child(5){left:36%;top:72%}
-    .brand-content,.brand-bottom{position:relative;z-index:2}.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:52px}.brand-logo img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(0,0,0,.2))}.brand-logo b{font-size:1.5rem;letter-spacing:.02em}.brand-logo small{display:block;color:rgba(255,255,255,.68);font-weight:800;margin-top:2px;font-size:.75rem}
-    .headline{font-size:clamp(2rem,4vw,3.35rem);line-height:1.05;font-weight:950;letter-spacing:-.08em;max-width:490px}.headline span{display:block;background:linear-gradient(90deg,#67e8f9,#a78bfa,#fff);-webkit-background-clip:text;color:transparent}.desc{max-width:390px;margin-top:18px;color:rgba(255,255,255,.78);font-size:.98rem;line-height:1.75;font-weight:600}
-    .rocket{position:absolute;right:14%;bottom:18%;width:170px;height:170px;transform:rotate(-28deg);z-index:1;opacity:.95}.rocket::before{content:'🚀';font-size:8rem;filter:drop-shadow(0 25px 35px rgba(0,0,0,.26))}.rocket::after{content:'';position:absolute;width:260px;height:14px;right:92px;top:96px;border-radius:999px;background:linear-gradient(90deg,transparent,#38bdf8,#a78bfa,#fff);box-shadow:0 0 32px rgba(56,189,248,.8);transform:rotate(-8deg)}
-    .feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative;z-index:2}.feature{display:flex;gap:10px;align-items:flex-start;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}.feature i{width:38px;height:38px;border-radius:15px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-style:normal;border:1px solid rgba(255,255,255,.18)}.feature b{display:block;font-size:.78rem}.feature small{display:block;font-size:.68rem;color:rgba(255,255,255,.64);line-height:1.45;margin-top:2px}
-    .form-panel{display:flex;align-items:center;justify-content:center;padding:52px;background:rgba(255,255,255,.72)}.card{width:100%;max-width:430px;padding:36px;border-radius:30px;background:#fff;box-shadow:0 24px 70px rgba(8,47,99,.12);border:1px solid #eef4fb}.card-logo{display:flex;justify-content:center;margin-bottom:28px}.card-logo img{width:min(290px,100%);height:auto;display:block}.title{font-size:2rem;font-weight:950;letter-spacing:-.07em;margin-bottom:8px}.sub{color:var(--muted);line-height:1.6;font-size:.9rem;font-weight:600;margin-bottom:26px}.alert{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:16px;background:#fff1f2;border:1.5px solid #fecdd3;color:#be123c;font-size:.83rem;font-weight:900;margin-bottom:18px}.fg{margin-bottom:15px}.input{height:56px;border:1.5px solid var(--border);background:#f8fbff;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 16px;transition:.18s}.input:focus-within{border-color:#60a5fa;background:#fff;box-shadow:0 0 0 4px rgba(56,189,248,.14)}.input svg{width:20px;height:20px;color:#8097b5;flex-shrink:0}.input input{border:0;outline:0;background:transparent;width:100%;height:100%;font:inherit;font-size:.92rem;color:var(--text);font-weight:700}.input input::placeholder{color:#9aabc0}.eye{border:0;background:transparent;color:#8097b5;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:9px}.eye:hover{background:#eef6ff;color:#0d6efd}.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 22px;color:var(--muted);font-size:.82rem;font-weight:800}.meta label{display:flex;align-items:center;gap:8px}.meta input{accent-color:#0d6efd}.meta a{color:#0d6efd;text-decoration:none}.btn-login{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(135deg,#0d6efd,#7c3aed);color:#fff;font:inherit;font-weight:950;letter-spacing:.02em;font-size:.95rem;box-shadow:0 16px 34px rgba(13,110,253,.28);cursor:pointer;transition:.15s}.btn-login:hover{transform:translateY(-1px);box-shadow:0 22px 44px rgba(13,110,253,.34)}.divider{display:flex;align-items:center;gap:12px;margin:28px 0 18px;color:#9aaec5;font-size:.78rem;font-weight:900}.divider::before,.divider::after{content:'';height:1px;background:#e1ecf7;flex:1}.help{text-align:center;color:#7b90ad;font-size:.82rem;font-weight:700}.help a{color:#0d6efd;text-decoration:none;font-weight:900}.back{display:block;text-align:center;margin-top:16px;color:#7b90ad;text-decoration:none;font-size:.78rem;font-weight:850}.mobile-brand{display:none;text-align:center;margin-bottom:22px}.mobile-brand img{width:235px;max-width:100%}
-    @media(max-width:950px){body{padding:0}.login-shell{min-height:100vh;border-radius:0;grid-template-columns:1fr;background:transparent;box-shadow:none;border:0}.brand-panel{display:none}.form-panel{min-height:100vh;padding:24px}.card{max-width:480px;border-radius:28px}.mobile-brand{display:block}.card-logo{display:none}}
-    @media(max-width:460px){.form-panel{padding:18px}.card{padding:24px 20px}.title{font-size:1.65rem}.meta{font-size:.76rem}.input{height:54px}.btn-login{height:54px}}
+    :root{
+      --bg:#060918;--surface:#0d1129;--surface2:#141938;--border:rgba(99,130,255,.15);
+      --accent:#6366f1;--accent-light:#818cf8;--accent-glow:rgba(99,102,241,.4);
+      --cyan:#22d3ee;--emerald:#34d399;--rose:#fb7185;--amber:#fbbf24;
+      --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+      --radius:16px;
+    }
+    html,body{min-height:100vh;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden}
+
+    /* ANIMATED BACKGROUND */
+    .login-bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+    .login-bg::before{content:'';position:absolute;width:800px;height:800px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(99,102,241,.12) 0%,transparent 70%);animation:bgPulse 8s ease-in-out infinite}
+    .login-bg::after{content:'';position:absolute;width:600px;height:600px;bottom:-150px;right:-150px;background:radial-gradient(circle,rgba(34,211,238,.08) 0%,transparent 70%);animation:bgPulse 10s ease-in-out infinite 2s}
+    @keyframes bgPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.2);opacity:1}}
+
+    /* GRID PATTERN */
+    .grid-pattern{position:fixed;inset:0;z-index:1;background-image:
+      linear-gradient(rgba(99,130,255,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(99,130,255,.04) 1px,transparent 1px);
+    background-size:60px 60px;animation:gridMove 20s linear infinite}
+    @keyframes gridMove{0%{transform:translate(0,0)}100%{transform:translate(60px,60px)}}
+
+    /* FLOATING PARTICLES */
+    .particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+    .particle{position:absolute;border-radius:50%;animation:particleFloat linear infinite}
+    .particle:nth-child(1){width:4px;height:4px;background:var(--accent);left:10%;top:20%;animation-duration:15s;animation-delay:0s}
+    .particle:nth-child(2){width:3px;height:3px;background:var(--cyan);left:30%;top:70%;animation-duration:18s;animation-delay:2s}
+    .particle:nth-child(3){width:5px;height:5px;background:var(--emerald);left:60%;top:30%;animation-duration:12s;animation-delay:4s}
+    .particle:nth-child(4){width:3px;height:3px;background:var(--accent-light);left:80%;top:60%;animation-duration:20s;animation-delay:1s}
+    .particle:nth-child(5){width:4px;height:4px;background:var(--cyan);left:50%;top:80%;animation-duration:16s;animation-delay:3s}
+    .particle:nth-child(6){width:2px;height:2px;background:var(--rose);left:20%;top:50%;animation-duration:14s;animation-delay:5s}
+    .particle:nth-child(7){width:3px;height:3px;background:var(--amber);left:75%;top:15%;animation-duration:17s;animation-delay:2s}
+    .particle:nth-child(8){width:4px;height:4px;background:var(--accent);left:90%;top:40%;animation-duration:13s;animation-delay:6s}
+    @keyframes particleFloat{
+      0%{transform:translateY(0) translateX(0);opacity:0}
+      10%{opacity:.8}
+      90%{opacity:.8}
+      100%{transform:translateY(-100vh) translateX(40px);opacity:0}
+    }
+
+    /* LAYOUT */
+    .login-container{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+    .login-shell{width:min(1140px,100%);display:grid;grid-template-columns:1.1fr .9fr;border-radius:24px;overflow:hidden;background:rgba(13,17,41,.8);border:1px solid var(--border);backdrop-filter:blur(40px);box-shadow:0 25px 80px rgba(0,0,0,.5),0 0 0 1px rgba(99,102,241,.1);animation:shellAppear .8s cubic-bezier(.16,1,.3,1)}
+    @keyframes shellAppear{0%{opacity:0;transform:translateY(30px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+
+    /* BRAND PANEL */
+    .brand-panel{position:relative;padding:60px 50px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+    .brand-panel::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(99,102,241,.15) 0%,rgba(34,211,238,.08) 50%,rgba(52,211,153,.05) 100%)}
+    .brand-panel::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:24px 24px}
+
+    /* ORBITING RINGS */
+    .orbit-container{position:absolute;right:-80px;top:50%;transform:translateY(-50%);width:400px;height:400px}
+    .orbit-ring{position:absolute;border-radius:50%;border:1px solid rgba(99,102,241,.12);animation:orbitSpin linear infinite}
+    .orbit-ring:nth-child(1){inset:0;animation-duration:30s}
+    .orbit-ring:nth-child(2){inset:40px;animation-duration:25s;animation-direction:reverse;border-color:rgba(34,211,238,.1)}
+    .orbit-ring:nth-child(3){inset:80px;animation-duration:20s;border-color:rgba(52,211,153,.08)}
+    .orbit-dot{position:absolute;width:8px;height:8px;border-radius:50%;top:-4px;left:50%;transform:translateX(-50%)}
+    .orbit-ring:nth-child(1) .orbit-dot{background:var(--accent);box-shadow:0 0 20px var(--accent-glow)}
+    .orbit-ring:nth-child(2) .orbit-dot{background:var(--cyan);box-shadow:0 0 20px rgba(34,211,238,.5);width:6px;height:6px;top:-3px}
+    .orbit-ring:nth-child(3) .orbit-dot{background:var(--emerald);box-shadow:0 0 20px rgba(52,211,153,.5);width:5px;height:5px;top:-2.5px}
+    @keyframes orbitSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+    /* BRAND CONTENT */
+    .brand-content{position:relative;z-index:2}
+    .brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:48px;animation:fadeSlideUp .6s ease .2s both}
+    .brand-logo-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--accent-glow)}
+    .brand-logo-icon img{width:32px;height:32px;object-fit:contain;filter:brightness(2)}
+    .brand-logo-text b{display:block;font-size:1.35rem;letter-spacing:.05em;font-weight:900}
+    .brand-logo-text small{display:block;color:var(--text2);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+
+    .headline{font-size:clamp(2rem,3.5vw,2.8rem);font-weight:900;line-height:1.15;letter-spacing:-.04em;margin-bottom:20px;animation:fadeSlideUp .6s ease .35s both}
+    .headline .gradient{background:linear-gradient(135deg,var(--accent-light),var(--cyan),var(--emerald));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .brand-desc{color:var(--text2);font-size:.92rem;line-height:1.8;max-width:380px;animation:fadeSlideUp .6s ease .45s both}
+
+    @keyframes fadeSlideUp{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+
+    /* FEATURE CHIPS */
+    .brand-bottom{position:relative;z-index:2;animation:fadeSlideUp .6s ease .6s both}
+    .feature-chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);font-size:.78rem;font-weight:600;color:var(--text2);transition:all .3s ease}
+    .chip:hover{background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.3);transform:translateY(-2px)}
+    .chip-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+    .chip:nth-child(1) .chip-icon{background:rgba(99,102,241,.2);color:var(--accent-light)}
+    .chip:nth-child(2) .chip-icon{background:rgba(34,211,238,.15);color:var(--cyan)}
+    .chip:nth-child(3) .chip-icon{background:rgba(52,211,153,.15);color:var(--emerald)}
+    .chip:nth-child(4) .chip-icon{background:rgba(251,113,133,.15);color:var(--rose)}
+
+    /* FORM PANEL */
+    .form-panel{display:flex;align-items:center;justify-content:center;padding:50px 44px;background:rgba(13,17,41,.5)}
+    .card{width:100%;max-width:420px;animation:cardAppear .6s ease .3s both}
+    @keyframes cardAppear{0%{opacity:0;transform:translateX(20px)}100%{opacity:1;transform:translateX(0)}}
+
+    .card-header{text-align:center;margin-bottom:32px}
+    .card-header .mobile-logo{display:none;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));margin:0 auto 20px;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--accent-glow)}
+    .card-header .mobile-logo img{width:32px;height:32px;object-fit:contain;filter:brightness(2)}
+    .card-title{font-size:1.7rem;font-weight:900;letter-spacing:-.04em;margin-bottom:8px}
+    .card-title span{background:linear-gradient(135deg,var(--accent-light),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .card-sub{color:var(--text2);font-size:.88rem;line-height:1.6}
+
+    /* ALERT */
+    .alert{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.2);color:var(--rose);font-size:.82rem;font-weight:600;margin-bottom:20px;animation:shake .4s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+    /* FORM */
+    .fg{margin-bottom:16px}
+    .fg-label{display:block;font-size:.72rem;font-weight:700;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+    .input-group{position:relative;display:flex;align-items:center;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius);transition:all .3s ease;overflow:hidden}
+    .input-group:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow);background:rgba(20,25,56,.8)}
+    .input-group .icon{width:48px;display:flex;align-items:center;justify-content:center;color:var(--text3);flex-shrink:0;transition:color .3s}
+    .input-group:focus-within .icon{color:var(--accent-light)}
+    .input-group .icon svg{width:18px;height:18px}
+    .input-group input{flex:1;height:52px;border:0;outline:0;background:transparent;font:inherit;font-size:.9rem;color:var(--text);font-weight:500;padding-right:16px}
+    .input-group input::placeholder{color:var(--text3)}
+    .eye-btn{width:42px;height:42px;border:0;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px;margin-right:5px;transition:all .2s}
+    .eye-btn:hover{background:rgba(99,102,241,.12);color:var(--accent-light)}
+    .eye-btn svg{width:18px;height:18px}
+
+    /* REMEMBER & FORGOT */
+    .form-meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 24px;font-size:.82rem}
+    .form-meta label{display:flex;align-items:center;gap:8px;color:var(--text2);cursor:pointer;font-weight:500}
+    .custom-check{position:relative;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+    .custom-check svg{width:12px;height:12px;opacity:0;color:white;transition:opacity .2s}
+    .form-meta input[type=checkbox]{display:none}
+    .form-meta input[type=checkbox]:checked+.custom-check{background:var(--accent);border-color:var(--accent)}
+    .form-meta input[type=checkbox]:checked+.custom-check svg{opacity:1}
+    .form-meta a{color:var(--accent-light);text-decoration:none;font-weight:600;transition:color .2s}
+    .form-meta a:hover{color:var(--cyan)}
+
+    /* LOGIN BUTTON */
+    .btn-login{position:relative;width:100%;height:54px;border:0;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent) 0%,#8b5cf6 50%,var(--accent) 100%);background-size:200% auto;color:#fff;font:inherit;font-weight:800;font-size:.95rem;letter-spacing:.02em;cursor:pointer;overflow:hidden;transition:all .3s ease;box-shadow:0 8px 30px var(--accent-glow)}
+    .btn-login:hover{background-position:right center;transform:translateY(-2px);box-shadow:0 12px 40px rgba(99,102,241,.5)}
+    .btn-login:active{transform:translateY(0);box-shadow:0 4px 20px var(--accent-glow)}
+    .btn-login::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:btnShine 3s ease-in-out infinite}
+    @keyframes btnShine{0%{left:-100%}50%{left:100%}100%{left:100%}}
+    .btn-login .spinner{display:none;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .btn-login.loading .btn-text{display:none}
+    .btn-login.loading .spinner{display:inline-block}
+
+    /* DIVIDER */
+    .divider{display:flex;align-items:center;gap:16px;margin:24px 0;color:var(--text3);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    /* HELP LINKS */
+    .help-links{text-align:center;font-size:.84rem;color:var(--text2)}
+    .help-links a{color:var(--accent-light);text-decoration:none;font-weight:600;transition:color .2s}
+    .help-links a:hover{color:var(--cyan)}
+    .back-link{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;color:var(--text3);font-size:.82rem;text-decoration:none;font-weight:600;transition:all .2s}
+    .back-link:hover{color:var(--accent-light);transform:translateX(-4px)}
+    .back-link svg{width:16px;height:16px}
+
+    /* STATUS BAR */
+    .status-bar{position:relative;z-index:2;display:flex;justify-content:center;gap:32px;padding:20px;animation:fadeSlideUp .6s ease .8s both}
+    .status-item{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text3);font-weight:500}
+    .status-dot{width:6px;height:6px;border-radius:50%}
+    .status-dot.green{background:var(--emerald);box-shadow:0 0 8px rgba(52,211,153,.5);animation:pulse 2s infinite}
+    .status-dot.blue{background:var(--accent-light);box-shadow:0 0 8px var(--accent-glow);animation:pulse 2s infinite .5s}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* RESPONSIVE */
+    @media(max-width:960px){
+      .login-shell{grid-template-columns:1fr;max-width:480px}
+      .brand-panel{display:none}
+      .form-panel{padding:40px 24px;background:transparent}
+      .card-header .mobile-logo{display:flex}
+    }
+    @media(max-width:460px){
+      .login-container{padding:16px}
+      .form-panel{padding:24px 16px}
+      .card-title{font-size:1.45rem}
+      .input-group input{height:48px;font-size:.85rem}
+      .btn-login{height:50px}
+    }
   </style>
 </head>
 <body>
-  <main class="login-shell">
-    <section class="brand-panel" aria-label="Starlite branding">
-      <div class="orb one"></div><div class="orb two"></div><div class="stars"><span></span><span></span><span></span><span></span><span></span></div><div class="rocket" aria-hidden="true"></div>
-      <div class="brand-content">
-        <div class="brand-logo"><img src="/static/brand/starlite-mark.png" alt="Starlite"><div><b>STARLITE</b><small>ISP Control Platform</small></div></div>
-        <h1 class="headline">Powering Connections.<span>Lighting Futures.</span></h1>
-        <p class="desc">Kelola prospect, pemasangan, pelanggan, gangguan, warehouse, sales, dan teknisi dalam satu platform operasional.</p>
-      </div>
-      <div class="brand-bottom">
-        <div class="feature-row">
-          <div class="feature"><i>⚡</i><div><b>High Speed</b><small>Operasional cepat dan rapi.</small></div></div>
-          <div class="feature"><i>🛡️</i><div><b>Reliable</b><small>Monitoring tim & pelanggan.</small></div></div>
-          <div class="feature"><i>📡</i><div><b>Connected</b><small>Sales, teknisi, admin.</small></div></div>
-        </div>
-      </div>
-    </section>
+  <!-- Animated Background -->
+  <div class="login-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="particles">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  </div>
 
-    <section class="form-panel">
-      <div class="card">
-        <div class="mobile-brand"><img src="/static/brand/starlite-logo.png" alt="Starlite"></div>
-        <div class="card-logo"><img src="/static/brand/starlite-logo.png" alt="Starlite"></div>
-        <h2 class="title">Welcome Back</h2>
-        <p class="sub">Masuk untuk mengakses dashboard dan aplikasi operasional Starlite Hub.</p>
-        <% if(error){ %><div class="alert">⚠️ <span><%= error %></span></div><% } %>
-        <form action="/admin/login" method="POST" autocomplete="off">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <div class="fg">
-            <div class="input">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" name="username" placeholder="Username" required autocomplete="username">
+  <div class="login-container">
+    <main class="login-shell">
+      <!-- LEFT: BRAND -->
+      <section class="brand-panel" aria-label="Starlite branding">
+        <div class="orbit-container" aria-hidden="true">
+          <div class="orbit-ring"><div class="orbit-dot"></div></div>
+          <div class="orbit-ring"><div class="orbit-dot"></div></div>
+          <div class="orbit-ring"><div class="orbit-dot"></div></div>
+        </div>
+
+        <div class="brand-content">
+          <div class="brand-logo">
+            <div class="brand-logo-icon"><img src="/static/brand/starlite-mark.png" alt="Starlite"></div>
+            <div class="brand-logo-text">
+              <b>STARLITE</b>
+              <small>ISP Control Platform</small>
             </div>
           </div>
-          <div class="fg">
-            <div class="input">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              <input type="password" id="pwInput" name="password" placeholder="Password" required autocomplete="current-password">
-              <button type="button" class="eye" onclick="togglePw()" aria-label="Lihat password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-            </div>
+          <h1 class="headline">Powering<br>Connections.<br><span class="gradient">Lighting Futures.</span></h1>
+          <p class="brand-desc">Platform operasional terpadu untuk mengelola pelanggan, pemasangan, helpdesk, warehouse, dan tim lapangan Starlite.</p>
+        </div>
+
+        <div class="brand-bottom">
+          <div class="feature-chips">
+            <div class="chip"><span class="chip-icon">⚡</span> High Speed Network</div>
+            <div class="chip"><span class="chip-icon">🛡️</span> Reliable System</div>
+            <div class="chip"><span class="chip-icon">📡</span> Real-time Monitor</div>
+            <div class="chip"><span class="chip-icon">🚀</span> Fast Operation</div>
           </div>
-          <div class="meta"><label><input type="checkbox" name="remember" checked> Tetap login sampai logout</label><a href="#">Forgot password?</a></div>
-          <button type="submit" class="btn-login">Login</button>
-        </form>
-        <div class="divider">or</div>
-        <div class="help">Need help? <a href="/">Contact support</a></div>
-        <a class="back" href="/">← Kembali ke halaman publik</a>
-      </div>
-    </section>
-  </main>
+        </div>
+      </section>
+
+      <!-- RIGHT: LOGIN FORM -->
+      <section class="form-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="mobile-logo"><img src="/static/brand/starlite-mark.png" alt="Starlite"></div>
+            <h2 class="card-title">Welcome <span>Back</span></h2>
+            <p class="card-sub">Masuk ke dashboard operasional Starlite Hub.</p>
+          </div>
+
+          <% if(error){ %>
+            <div class="alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span><%= error %></span>
+            </div>
+          <% } %>
+
+          <form action="/admin/login" method="POST" autocomplete="off" id="loginForm">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="fg">
+              <label class="fg-label">Username</label>
+              <div class="input-group">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input type="text" name="username" placeholder="Masukkan username" required autocomplete="username">
+              </div>
+            </div>
+
+            <div class="fg">
+              <label class="fg-label">Password</label>
+              <div class="input-group">
+                <span class="icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                </span>
+                <input type="password" id="pwInput" name="password" placeholder="Masukkan password" required autocomplete="current-password">
+                <button type="button" class="eye-btn" onclick="togglePw()" aria-label="Lihat password">
+                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-meta">
+              <label>
+                <input type="checkbox" name="remember" checked>
+                <span class="custom-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                Tetap login
+              </label>
+              <a href="#">Lupa password?</a>
+            </div>
+
+            <button type="submit" class="btn-login" id="btnLogin">
+              <span class="btn-text">Masuk ke Dashboard</span>
+              <span class="spinner"></span>
+            </button>
+          </form>
+
+          <div class="divider">atau</div>
+          <div class="help-links">Butuh bantuan? <a href="/">Hubungi support</a></div>
+          <a class="back-link" href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Kembali ke halaman publik
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <div class="status-bar">
+      <div class="status-item"><span class="status-dot green"></span> System Online</div>
+      <div class="status-item"><span class="status-dot blue"></span> Secure Connection</div>
+    </div>
+  </div>
+
   <script>
     function togglePw(){
       const inp=document.getElementById('pwInput');
-      inp.type=inp.type==='password'?'text':'password';
+      const icon=document.getElementById('eyeIcon');
+      if(inp.type==='password'){
+        inp.type='text';
+        icon.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      }else{
+        inp.type='password';
+        icon.innerHTML='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+      }
     }
+
+    document.getElementById('loginForm').addEventListener('submit',function(){
+      document.getElementById('btnLogin').classList.add('loading');
+    });
+
+    // Keyboard shortcut focus
+    document.addEventListener('keydown',function(e){
+      if(e.key==='/' && !e.target.closest('input,textarea')){
+        e.preventDefault();
+        document.querySelector('input[name=username]').focus();
+      }
+    });
   </script>
   <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
 </body>
